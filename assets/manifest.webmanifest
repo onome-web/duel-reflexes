@@ -4,7 +4,7 @@
     "games",
     "entertainment"
   ],
-  "description": "Duel de réflexes en ligne avec code, matchmaking, ou 2 joueurs sur le même écran. Quand ça passe au vert, tape le plus vite. Premier à 5.",
+  "description": "Duel de réflexes en ligne avec code, matchmaking avec Bot hors ligne, ou 2 joueurs sur le même écran. Quand ça passe au vert, tape le plus vite. Premier à 5.",
   "dir": "ltr",
   "display": "fullscreen",
   "display_override": [
