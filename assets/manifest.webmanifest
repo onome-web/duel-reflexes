@@ -1,0 +1,43 @@
+{
+  "background_color": "#e2d7ff",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "description": "Duel de réflexes en ligne avec code, matchmaking, ou 2 joueurs sur le même écran. Quand ça passe au vert, tape le plus vite. Premier à 5.",
+  "dir": "ltr",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone",
+    "minimal-ui"
+  ],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "../",
+  "lang": "fr",
+  "name": "Duel Réflexes",
+  "orientation": "any",
+  "scope": "../",
+  "short_name": "Duel Réflexes",
+  "start_url": "../",
+  "theme_color": "#e2d7ff"
+}
