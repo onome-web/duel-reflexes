@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="lite">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,24 +18,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet">
 <script>
-/* Mode léger décidé avant le premier rendu (pas de flash d'animations) :
-   réglage manuel si l'utilisateur a choisi, sinon détection appareil faible. */
-(function(){
-  try{
-    var st=null;
-    try{st=JSON.parse(localStorage.getItem("duel-reflexes:settings")||"null")}catch(e){}
-    var lite;
-    if(st&&typeof st.lite==="boolean")lite=st.lite;
-    else{
-      var nav=navigator,conn=nav.connection||{};
-      lite=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)
-        ||conn.saveData===true
-        ||(typeof nav.deviceMemory==="number"&&nav.deviceMemory<=4)
-        ||(typeof nav.hardwareConcurrency==="number"&&nav.hardwareConcurrency>0&&nav.hardwareConcurrency<=4);
-    }
-    if(lite)document.documentElement.classList.add("lite");
-  }catch(e){}
-})();
+/* Mode léger par défaut, pour tout le monde : animations réduites,
+   jeu fluide sur tous les appareils. Pas de bouton pour le changer. */
+document.documentElement.classList.add("lite");
 </script>
 <style>
 :root{
@@ -1593,7 +1578,6 @@ html.lite .modes .tile:hover,html.lite .modes .tile:active{
 }
 html.lite .modes .tile::after{display:none}
 html.lite .spark,html.lite #goFlash{display:none!important}
-#tglLite{background:linear-gradient(150deg,#fffdf7,#b8f7c1)}
 .mm-actions{display:flex;flex-direction:column;gap:12px;margin-top:16px}
 </style>
 </head>
@@ -1647,7 +1631,6 @@ html.lite .spark,html.lite #goFlash{display:none!important}
     <div class="toggles">
       <button class="toggle" id="tglSound" aria-pressed="true"></button>
       <button class="toggle" id="tglVibe" aria-pressed="true"></button>
-      <button class="toggle" id="tglLite" aria-pressed="false"></button>
     </div>
 
     <div class="card lb-card" style="--d:.55s">
@@ -1896,7 +1879,6 @@ var IC={
  again:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M40 24a16 16 0 1 1-4.7-11.3" stroke="#241d3a" stroke-width="4.5" stroke-linecap="round"/><path d="M41 4v10H31" stroke="#241d3a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  sound:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M8 19v10h8l13 11V8L16 19H8z" fill="#7bdff2" stroke="#241d3a" stroke-width="3" stroke-linejoin="round"/><path d="M35 16c3.5 4.5 3.5 11.5 0 16M40 11c6 7.5 6 18.5 0 26" stroke="#241d3a" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>',
  vibe:'<svg class="ic" viewBox="0 0 48 48" fill="none"><rect x="17" y="7" width="14" height="34" rx="4" fill="#cdb4ff" stroke="#241d3a" stroke-width="3"/><path d="M9 15v18M39 15v18M4 20v8M44 20v8" stroke="#241d3a" stroke-width="3.5" stroke-linecap="round"/></svg>',
- lite:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M7 38a19 19 0 1 1 34 0" fill="#b8f7c1" stroke="#241d3a" stroke-width="3" stroke-linejoin="round"/><path d="M24 34 34 17" stroke="#241d3a" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="34" r="4" fill="#ffd166" stroke="#241d3a" stroke-width="3"/></svg>',
  wifiOff:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M7 18c10-8 24-8 34 0M13 26c7-5.5 15-5.5 22 0M19 33.5c3.2-2.4 6.8-2.4 10 0" stroke="#241d3a" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="40" r="3.4" fill="#ff6b6b" stroke="#241d3a" stroke-width="2.5"/><path d="M8 7l32 34" stroke="#ff6b6b" stroke-width="5" stroke-linecap="round"/></svg>',
  hand:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M16 44V22a4 4 0 0 1 8 0V12a4 4 0 0 1 8 0v10a4 4 0 0 1 8 0v12c0 8-6 12-13 12S14 40 11 33l-3.5-8A4 4 0 0 1 15 21l1 3" fill="#fffdf7" stroke="#241d3a" stroke-width="3" stroke-linejoin="round"/></svg>',
  wait:'<svg class="ic" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="26" r="17" fill="#fffdf7" stroke="#241d3a" stroke-width="3"/><path d="M24 16v10l7 5M18 4h12" stroke="#241d3a" stroke-width="3.5" stroke-linecap="round"/></svg>',
@@ -1943,35 +1925,13 @@ var store={
   set:function(k,v){try{localStorage.setItem("duel-reflexes:"+k,JSON.stringify(v))}catch(e){}}
 };
 var settings=store.get("settings",{sound:true,vibe:true});
-/* ---------- mode léger ----------
-   La classe "lite" est posée avant le premier rendu (script dans le
-   head) : réglage manuel si l'utilisateur a choisi avec le bouton,
-   sinon détection (mémoire, cœurs, économie de données, mouvement
-   réduit). Ici on ajoute une sonde de fluidité réelle : si l'accueil
-   tourne sous ~30 images/seconde, on bascule en léger tout seul. */
-function isLite(){return document.documentElement.classList.contains("lite")}
-function applyLite(on,manual){
-  document.documentElement.classList.toggle("lite",!!on);
-  if(manual){settings.lite=!!on;store.set("settings",settings)}
-  if(!on)makeShapes();
-  if(typeof renderToggles==="function")renderToggles();
-}
-(function fpsProbe(){
-  if(isLite()||typeof settings.lite==="boolean")return;
-  if(document.visibilityState!=="visible")return;
-  var frames=0,start=0;
-  function step(t){
-    if(!start)start=t;
-    frames++;
-    if(t-start<1200){requestAnimationFrame(step);return}
-    var fps=frames*1000/(t-start);
-    if(fps<30&&typeof settings.lite!=="boolean"&&!isLite()){
-      applyLite(true,false);
-      toast("Mode léger activé pour garder le jeu fluide sur cet appareil");
-    }
-  }
-  requestAnimationFrame(step);
-})();
+delete settings.lite; /* ancien réglage du bouton supprimé : ignoré */
+/* ---------- mode léger par défaut ----------
+   Toujours actif (classe "lite" posée dans le head, avant le premier
+   rendu) : pas de bouton, pas de détection, le jeu reste fluide
+   partout. isLite() sert aux effets coûteux (formes, étincelles,
+   confettis) pour les couper ou les réduire. */
+function isLite(){return true}
 /* onglet caché : on gèle toutes les animations */
 document.addEventListener("visibilitychange",function(){
   document.body.classList.toggle("doc-hidden",document.visibilityState!=="visible");
@@ -2218,23 +2178,14 @@ var SFX={
 };
 function vibe(pattern){if(settings.vibe&&navigator.vibrate){try{navigator.vibrate(pattern)}catch(e){}}}
 function renderToggles(){
-  var s=$("tglSound"),v=$("tglVibe"),l=$("tglLite");
+  var s=$("tglSound"),v=$("tglVibe");
   s.innerHTML=IC.sound+"Son "+(settings.sound?"oui":"non");
   v.innerHTML=IC.vibe+"Vibrations "+(settings.vibe?"oui":"non");
-  if(l){
-    l.innerHTML=IC.lite+"Mode léger "+(isLite()?"oui":"non");
-    l.classList.toggle("off",!isLite());
-    l.setAttribute("aria-pressed",isLite());
-  }
   s.classList.toggle("off",!settings.sound);v.classList.toggle("off",!settings.vibe);
   s.setAttribute("aria-pressed",settings.sound);v.setAttribute("aria-pressed",settings.vibe);
 }
 $("tglSound").addEventListener("click",function(){settings.sound=!settings.sound;store.set("settings",settings);renderToggles();if(settings.sound)SFX.pop();vibe(20)});
 $("tglVibe").addEventListener("click",function(){settings.vibe=!settings.vibe;store.set("settings",settings);renderToggles();SFX.click();vibe(40)});
-$("tglLite").addEventListener("click",function(){
-  applyLite(!isLite(),true);SFX.pop();vibe(25);
-  toast(isLite()?"Mode léger : animations réduites, jeu plus fluide":"Mode léger désactivé : animations complètes");
-});
 renderToggles();
 
 /* ---------- écrans / toast / confettis ---------- */
