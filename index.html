@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="fr" class="lite">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#e2d7ff">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,9 +18,36 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet">
 <script>
-/* Mode léger par défaut, pour tout le monde : animations réduites,
-   jeu fluide sur tous les appareils. Pas de bouton pour le changer. */
-document.documentElement.classList.add("lite");
+/* Mode réduit AUTOMATIQUE, sans aucun bouton :
+   - appareil assez puissant : animations complètes, comme avant ;
+   - appareil faible détecté : classe "lite" (animations réduites,
+     effets coûteux coupés) pour que le jeu reste fluide.
+   Détection avant le premier rendu, à partir des signaux que le
+   navigateur donne (mémoire, nombre de cœurs, économie de données,
+   mouvement réduit). Un signal inconnu (iPhone : pas de
+   deviceMemory) ne compte pas contre l'appareil. Un contrôle de
+   fluidité réel suit dans le script principal : si l'écran rame
+   malgré tout, le mode réduit s'active tout seul. */
+(function(){
+  var score=0;
+  try{
+    var mem=navigator.deviceMemory; /* en Go, Chrome/Android surtout */
+    if(typeof mem==="number"){
+      if(mem<=1)score+=3;else if(mem<=2)score+=2;else if(mem<=4)score+=1;
+    }
+    var cores=navigator.hardwareConcurrency;
+    if(typeof cores==="number"&&cores>0){
+      if(cores<=2)score+=3;else if(cores<=4)score+=1;
+    }
+    var conn=navigator.connection;
+    if(conn){
+      if(conn.saveData)score+=2;
+      if(conn.effectiveType==="slow-2g"||conn.effectiveType==="2g")score+=1;
+    }
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)score+=3;
+  }catch(e){}
+  if(score>=3)document.documentElement.classList.add("lite");
+})();
 </script>
 <style>
 :root{
@@ -1579,6 +1606,215 @@ html.lite .modes .tile:hover,html.lite .modes .tile:active{
 html.lite .modes .tile::after{display:none}
 html.lite .spark,html.lite #goFlash{display:none!important}
 .mm-actions{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+
+/* ================================================================
+   OPTIMISÉ TÉLÉPHONE + PC (toutes tailles)
+   Petit téléphone (320-430 px), téléphone en paysage (hauteur
+   courte), tablette, grand écran PC, encoche en paysage, clavier
+   tactile, survol qui colle au doigt. Que du CSS : le jeu, les
+   modes ne changent pas ; le mode réduit reste automatique,
+   réservé aux appareils faibles détectés (aucun bouton).
+   ================================================================ */
+
+/* ---------- base : aucun débordement, texte qui tient ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden;overflow-x:clip}
+img,svg{max-width:100%}
+h1,h2,h3{text-wrap:balance}
+p,.hint,.tile p,.how .step,.lb-note,footer{overflow-wrap:break-word}
+button,input{-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:4px solid var(--purple);outline-offset:3px}
+::selection{background:var(--yellow)}
+/* encoche / coins arrondis en paysage : le contenu reste dans la zone sûre */
+.wrap{
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+#toast{max-width:min(92vw,560px)}
+.rps-count:empty{display:none}
+@media(max-width:759px){
+  #localGame{
+    padding-left:env(safe-area-inset-left,0px);
+    padding-right:env(safe-area-inset-right,0px);
+  }
+}
+/* au doigt, pas de survol qui reste collé après l'appui */
+@media(hover:none){
+  html.lite .modes .tile:hover:not(:active){
+    transform:none;box-shadow:4px 4px 0 var(--ink);filter:none;
+  }
+}
+
+/* ---------- tablette / petit PC : ni trop large, ni trop serré ---------- */
+@media(min-width:760px) and (max-width:1100px){
+  .wrap{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+  .modes{gap:16px}
+  .tile{min-height:238px;padding:22px}
+  .tile h2{font-size:26px}
+}
+/* ---------- très grand écran PC : on remplit, sans étirer ---------- */
+@media(min-width:1500px){
+  .wrap{max-width:1260px}
+  .hero h1{font-size:132px}
+  .tile{min-height:278px}
+  .duel-wrap{max-width:1360px}
+  .tap-zone .tz-big{font-size:92px}
+  .scoreboard{max-width:1180px;width:100%;margin-left:auto;margin-right:auto}
+}
+
+/* ---------- petit téléphone : les cases respirent ---------- */
+@media(max-width:430px){
+  .wrap{padding:14px max(14px,env(safe-area-inset-right,0px)) calc(34px + var(--safe-b)) max(14px,env(safe-area-inset-left,0px))}
+  .hero{padding-top:6px}
+  .bolt-badge{width:72px;height:72px}
+  .bolt-badge svg{width:40px;height:40px}
+  .hero h1{font-size:clamp(44px,14.5vw,64px)}
+  .hero p{font-size:16px;padding:9px 14px}
+  .chips{gap:7px;margin-top:11px}
+  .chip{font-size:13px;padding:6px 12px}
+  .card{padding:16px;border-radius:24px}
+  .offline-banner{padding:14px;gap:11px;font-size:14.5px}
+  .offline-banner .ob-ico{width:46px;height:46px}
+  .offline-banner .ob-ico svg{width:27px;height:27px}
+  .modes{gap:13px}
+  .tile{min-height:112px;padding:16px;gap:12px;border-radius:26px}
+  .tile .ico{width:60px;height:60px;border-radius:19px}
+  .tile .ico svg{width:36px;height:36px}
+  .tile h2{font-size:22px}
+  .tile p{font-size:14px;line-height:1.32}
+  .tile .arrow{width:44px;height:44px}
+  .tile .arrow svg{width:22px;height:22px}
+  .toggles{gap:8px}
+  .toggle{flex:1 1 0;justify-content:center;padding:9px 10px;font-size:14.5px}
+  .lb-head h2{font-size:21px}
+  .lb-row{gap:8px;padding:10px 11px}
+  .lb-mode{display:none}
+  .lb-ms{font-size:17px;padding:2px 10px 3px}
+  .how{gap:8px}
+  .how .step{padding:12px 7px;font-size:12.5px;border-radius:19px}
+  .topbar{gap:10px}
+  .topbar h2{font-size:26px;padding:5px 20px 7px}
+  .back-btn{min-height:50px;padding:9px 17px;font-size:15px}
+  .big-btn{font-size:19px;padding:14px 16px;min-height:66px;border-radius:21px}
+  #btnCreate{min-height:80px;font-size:22px}
+  #btnShare,#btnReady{font-size:20px}
+  .code-big{font-size:clamp(42px,14.5vw,60px);letter-spacing:.1em;padding:2px 18px 6px}
+  .player-row{padding:13px;gap:11px;font-size:16.5px}
+  .player-row .avatar{width:52px;height:52px;font-size:24px}
+  .ready-tag{font-size:12px;padding:5px 11px}
+  .scoreboard{gap:8px}
+  .scoreboard .vs{width:48px;height:48px;font-size:18px}
+  .round-head{left:8px;right:8px}
+  .round-head .round-label{font-size:28px;padding:5px 20px 7px;text-align:center}
+  .round-head .round-label.decisive{font-size:24px}
+  .duel-foot{left:10px;right:10px;bottom:12px}
+  .rps-choices{gap:8px}
+  .rps-choice{font-size:14.5px;min-height:80px;border-radius:19px}
+  .rps-vs{gap:8px}
+  .rps-who{max-width:104px;font-size:12.5px}
+  footer{font-size:13.5px;border-radius:22px}
+}
+@media(max-width:350px){
+  .tile .arrow{display:none}
+  .how{grid-template-columns:1fr}
+  .how .step{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;font-size:13.5px}
+  .how .step .n{margin:0;flex:none}
+  .lb-rank{width:34px;height:34px;font-size:16px}
+  .toggle{font-size:13.5px}
+}
+
+/* ---------- hauteur courte : paysage téléphone, petite fenêtre PC ---------- */
+@media(max-height:500px){
+  .hero{padding-top:2px}
+  .bolt-badge{width:54px;height:54px;margin-bottom:4px}
+  .bolt-badge svg{width:31px;height:31px}
+  .hero h1{font-size:clamp(40px,9vh,54px)}
+  .hero p{font-size:15.5px;margin-top:8px;padding:8px 16px}
+  .chips{margin-top:9px}
+  .card{margin-top:13px;padding:15px}
+  .modes{gap:12px;margin-top:13px}
+  .tile{min-height:100px;padding:16px}
+  .radar{width:150px;height:150px;margin-top:14px}
+  .mm-count .mm-num{width:78px;height:78px;font-size:30px}
+  /* duel : scores en rangée, case maximale, rien de coupé */
+  .score-card{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 10px}
+  .score-card .nm{font-size:14px;padding:2px 13px 3px}
+  .score-card .sc{width:46px;height:46px;font-size:28px;margin:0}
+  .score-card .pips{display:none}
+  .scoreboard .vs{width:46px;height:46px;font-size:18px}
+  .duel-case{margin-top:9px}
+  .round-head{top:8px}
+  .round-head .round-label{font-size:25px;padding:4px 20px 5px}
+  .round-head .round-label.decisive{font-size:22px}
+  .round-head .round-sub{display:none}
+  .duel-case .tap-zone,.duel-case .rps-zone{padding-top:58px;padding-bottom:60px}
+  .duel-case:has(.duel-actions:not(.hidden)) .tap-zone{padding-bottom:112px}
+  .duel-case:has(#rematchStatus:not(:empty)) .tap-zone{padding-bottom:146px}
+  .tap-zone{gap:6px;border-radius:26px}
+  .tap-zone .tz-ico{display:none}
+  .tap-zone .tz-big{font-size:38px}
+  .tap-zone .tz-sub{font-size:15px;padding:5px 16px 6px}
+  .duel-foot{bottom:9px;gap:7px}
+  .duel-foot .quit-btn{min-height:42px;padding-top:5px;padding-bottom:5px}
+  #btnNextRound,#btnRematch{min-height:50px;font-size:18px;padding:8px 16px}
+  .rps-zone{gap:6px;border-radius:26px}
+  .rps-sub{display:none}
+  .rps-hand{width:54px;height:54px;border-radius:18px}
+  .rps-who{display:none}
+  .rps-what{font-size:15px;padding:1px 11px 2px}
+  .rps-vs .vs{width:40px;height:40px;font-size:15px}
+  .rps-count{font-size:20px}
+  .rps-choice{min-height:60px;font-size:14px}
+  .rps-choice svg{width:34px;height:34px}
+  .rps-masked{min-height:58px;font-size:20px}
+}
+/* paysage assez large : les 3 modes côte à côte, même sous 760 px */
+@media(max-height:500px) and (min-width:640px){
+  .modes{grid-template-columns:repeat(3,1fr)}
+  .tile{flex-direction:column;align-items:flex-start;min-height:196px;gap:10px}
+  .tile .ico{width:60px;height:60px}
+  .tile .ico svg{width:36px;height:36px}
+  .tile h2{font-size:23px}
+  .tile .arrow{margin-left:0;margin-top:auto;width:44px;height:44px}
+  .lb-list{grid-template-columns:1fr 1fr}
+  .players{grid-template-columns:1fr 1fr}
+  #scr-local.on{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:980px;margin:6px auto 0}
+  #scr-local .topbar,#scr-local>.hint,#scr-local .stack{grid-column:1/-1}
+  #scr-local .card{margin-top:0}
+}
+/* 2 joueurs même écran en paysage tactile : chaque moitié passe en
+   rangée (nom + score, message dessous) au lieu d'être écrasée.
+   Le joueur du haut reste à l'envers, comme en portrait. */
+@media(max-height:500px) and (hover:none){
+  .half{
+    flex-direction:row;flex-wrap:wrap;align-content:center;justify-content:center;
+    column-gap:14px;row-gap:5px;padding:10px 16px;
+  }
+  .half .h-round,.half .h-key-wrap{display:none}
+  .half .h-name{font-size:17px;padding:4px 18px 5px}
+  .half .h-score{width:52px;height:52px;font-size:32px}
+  .half .h-msg{width:100%;font-size:32px}
+  .half .h-sub{width:100%;font-size:14px;padding:4px 14px 5px}
+  .center-band{min-height:50px;padding:5px 12px}
+  .center-band .cb-mid{font-size:14px}
+  .center-band button{min-height:42px}
+  .lrps-half{
+    flex-direction:row;flex-wrap:wrap;align-content:center;justify-content:center;
+    column-gap:12px;row-gap:6px;padding:8px 14px;
+  }
+  .lrps-title{display:none}
+  .lrps-line{font-size:16px;gap:10px}
+  .lrps-line .lrps-score{width:46px;height:46px;font-size:27px}
+  .lrps-half .rps-hand{width:54px;height:54px}
+  .lrps-status{font-size:13.5px;max-width:230px}
+  .lrps-half .rps-choices{width:min(520px,94%);order:5}
+  .lrps-half .rps-choice{min-height:62px}
+  .lrps-half .rps-choice svg{width:36px;height:36px}
+}
+@media(max-height:430px) and (hover:none){
+  .half .h-sub{display:none}
+  .half .h-msg{font-size:29px}
+}
 </style>
 </head>
 <body>
@@ -1926,12 +2162,46 @@ var store={
 };
 var settings=store.get("settings",{sound:true,vibe:true});
 delete settings.lite; /* ancien réglage du bouton supprimé : ignoré */
-/* ---------- mode léger par défaut ----------
-   Toujours actif (classe "lite" posée dans le head, avant le premier
-   rendu) : pas de bouton, pas de détection, le jeu reste fluide
-   partout. isLite() sert aux effets coûteux (formes, étincelles,
-   confettis) pour les couper ou les réduire. */
-function isLite(){return true}
+/* ---------- mode réduit automatique (aucun bouton) ----------
+   La classe "lite" n'est posée (dans le head, avant le premier
+   rendu) que si l'appareil semble faible. Sinon, animations
+   complètes comme avant. isLite() sert aux effets coûteux
+   (formes, étincelles, confettis) pour les couper ou les réduire
+   uniquement sur les appareils faibles. */
+function isLite(){return document.documentElement.classList.contains("lite")}
+/* Contrôle de fluidité réel : certains appareils faibles ne donnent
+   aucun signal (vieux iPhone...). On mesure donc les images par
+   seconde une fois la page posée, hors duel : si ça rame vraiment
+   (moins d'environ 29 images/s ou beaucoup d'images très lentes),
+   le mode réduit s'active tout seul. Un écran 30 Hz en économie
+   d'énergie ne déclenche pas : il faut ramer pour de vrai. */
+(function(){
+  if(isLite()||!window.requestAnimationFrame)return;
+  var tries=0;
+  function measure(){
+    if(isLite())return;
+    if(document.visibilityState!=="visible"||document.body.classList.contains("in-game")){
+      if(++tries<4)setTimeout(measure,4000);
+      return;
+    }
+    var frames=0,slow=0,last=0,total=0;
+    function step(t){
+      if(document.visibilityState!=="visible")return; /* mesure abandonnée, pas de verdict */
+      if(last){
+        var dt=t-last;
+        if(dt>0&&dt<1000){frames++;total+=dt;if(dt>50)slow++}
+      }
+      last=t;
+      if(frames<75){requestAnimationFrame(step);return}
+      var avg=frames?total/frames:0;
+      if(avg>34||(frames&&slow/frames>.25)){
+        document.documentElement.classList.add("lite");
+      }
+    }
+    requestAnimationFrame(step);
+  }
+  setTimeout(measure,900);
+})();
 /* onglet caché : on gèle toutes les animations */
 document.addEventListener("visibilitychange",function(){
   document.body.classList.toggle("doc-hidden",document.visibilityState!=="visible");
