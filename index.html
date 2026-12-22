@@ -376,6 +376,42 @@ input.code-in{text-transform:uppercase;letter-spacing:.35em;text-align:center;fo
 }
 .center-band button:active{transform:scale(.94)}
 
+/* touche clavier de chaque joueur (PC) : masquée sur téléphone */
+.h-key-wrap{display:none;flex-direction:column;align-items:center;gap:5px;margin:4px 0 2px}
+.h-key{
+  width:clamp(84px,14vh,116px);height:clamp(84px,14vh,116px);
+  display:flex;align-items:center;justify-content:center;
+  background:var(--paper);border:4px solid var(--ink);border-radius:24px;
+  box-shadow:0 9px 0 var(--ink);
+  font-family:"Bricolage Grotesque","Archivo",sans-serif;font-weight:800;
+  font-size:clamp(52px,9vh,72px);line-height:1;
+  transition:transform .07s,box-shadow .07s,background .07s,color .07s;
+}
+.h-key.pressed{transform:translateY(7px);box-shadow:0 2px 0 var(--ink);background:var(--purple);color:#fff}
+.h-key-lbl{font-weight:900;font-size:14px;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+@media(hover:hover) and (pointer:fine){
+  .h-key-wrap{display:flex}
+}
+/* PC : les deux joueurs côte à côte, A à gauche et P à droite */
+@media(min-width:760px) and (hover:hover) and (pointer:fine){
+  #localGame{flex-direction:row}
+  .half{width:auto;padding:24px}
+  .half.bottom{order:1}
+  .half.top{order:3;transform:none}
+  .half .h-name{font-size:23px}
+  .half .h-score{font-size:58px}
+  .half .h-msg{font-size:clamp(38px,4.6vw,66px)}
+  .half .h-sub{font-size:17px;max-width:420px}
+  #localGame>.center-band,.lrps-center{
+    order:2;flex-direction:column;justify-content:center;
+    width:168px;min-height:0;padding:18px 14px;gap:16px;
+  }
+  .center-band .cb-mid{flex:none;line-height:1.4}
+  #localRps{flex-direction:row}
+  .lrps-half.bottom{order:1}
+  .lrps-half.top{order:3;transform:none}
+}
+
 /* ---------- manche décisive : pierre, feuille, ciseaux ---------- */
 .round-label.decisive{background:var(--pink);font-size:clamp(30px,9.5vw,46px)}
 .tap-zone[hidden],.rps-zone[hidden],#localRps[hidden]{display:none!important}
@@ -556,7 +592,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
       </button>
       <button class="tile" id="modeLocal" style="background:var(--green);--d:.45s">
         <span class="ico" data-ic="users"></span>
-        <span><h2>2 joueurs même écran</h2><p>Téléphone posé entre vous deux, chacun tape son côté.</p></span>
+        <span><h2>2 joueurs même écran</h2><p>Téléphone posé entre vous deux, chacun tape son côté. Sur PC : touche A à gauche, touche P à droite.</p></span>
         <span class="arrow" data-ic="arrow"></span>
       </button>
     </div>
@@ -707,27 +743,28 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
       <button class="back-btn" data-back="home"><span data-ic="back"></span>Retour</button>
       <h2>Même écran</h2>
     </div>
-    <p class="hint" style="text-align:left;margin-top:8px">Pose le téléphone entre vous deux. Le joueur en face voit sa moitié à l'envers, exprès : chacun lit son côté.</p>
+    <p class="hint" style="text-align:left;margin-top:8px">Sur téléphone, pose-le entre vous deux : le joueur en face voit sa moitié à l'envers, exprès, chacun lit son côté. Sur PC, vous êtes côte à côte : le joueur de gauche joue avec la touche A, celui de droite avec la touche P.</p>
     <div class="card" style="background:var(--mint)">
-      <label class="lbl" for="localName1">Joueur du bas (de ton côté)</label>
+      <label class="lbl" for="localName1">Joueur 1 — en bas sur téléphone, à gauche sur PC (touche A)</label>
       <input class="txt" id="localName1" type="text" maxlength="14" placeholder="Ex : Léo" autocomplete="off">
     </div>
     <div class="card" style="background:var(--rose)">
-      <label class="lbl" for="localName2">Joueur du haut (en face)</label>
+      <label class="lbl" for="localName2">Joueur 2 — en haut sur téléphone, à droite sur PC (touche P)</label>
       <input class="txt" id="localName2" type="text" maxlength="14" placeholder="Ex : Mia" autocomplete="off">
     </div>
     <div class="stack">
       <button class="big-btn pulse" id="btnStartLocal" style="background:var(--green)"><span data-ic="bolt"></span>Commencer le duel</button>
-      <p class="hint">Quand ça passe au vert, chacun tape son côté. Faux départ = point pour l'autre. Pause entre les manches : chacun tape son côté quand il est prêt. Premier à 5 — à 4-4, manche décisive au pierre-feuille-ciseaux, chacun choisit en secret sur son côté.</p>
+      <p class="hint">Quand ça passe au vert, chacun tape son côté — sur PC, appuie sur ta touche : A à gauche, P à droite. Faux départ = point pour l'autre. Pause entre les manches : chacun tape son côté (ou appuie sur sa touche) quand il est prêt. Premier à 5 — à 4-4, manche décisive au pierre-feuille-ciseaux, chacun choisit en secret sur son côté.</p>
     </div>
   </section>
 </div>
 
 <!-- ============ 2 JOUEURS : JEU PLEIN ÉCRAN ============ -->
 <div id="localGame" aria-hidden="true">
-  <button class="half top idle" id="halfTop" aria-label="Côté du joueur du haut">
+  <button class="half top idle" id="halfTop" aria-label="Côté du joueur 2 — touche P sur PC">
     <span class="h-round" id="ltRound">Manche 1</span>
     <span class="h-name" id="ltName">Joueur 2</span>
+    <span class="h-key-wrap" aria-hidden="true"><span class="h-key" id="ltKey">P</span><span class="h-key-lbl">Ta touche</span></span>
     <span class="h-score" id="ltScore">0</span>
     <span class="h-msg" id="ltMsg">Prêt ?</span>
     <span class="h-sub" id="ltSub">Tape ton côté quand ça passe au vert</span>
@@ -738,9 +775,10 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     <button class="fs-icon js-fs js-fs-icon" type="button" aria-pressed="false" aria-label="Plein écran" title="Plein écran"></button>
     <button id="btnLocalAgain" style="display:none">Revanche</button>
   </div>
-  <button class="half bottom idle" id="halfBottom" aria-label="Côté du joueur du bas">
+  <button class="half bottom idle" id="halfBottom" aria-label="Côté du joueur 1 — touche A sur PC">
     <span class="h-round" id="lbRound">Manche 1</span>
     <span class="h-name" id="lbName">Joueur 1</span>
+    <span class="h-key-wrap" aria-hidden="true"><span class="h-key" id="lbKey">A</span><span class="h-key-lbl">Ta touche</span></span>
     <span class="h-score" id="lbScore">0</span>
     <span class="h-msg" id="lbMsg">Prêt ?</span>
     <span class="h-sub" id="lbSub">Tape ton côté quand ça passe au vert</span>
@@ -1895,6 +1933,15 @@ function matchmakingJoin(){
    2 JOUEURS MÊME ÉCRAN
    ================================================================ */
 var local={on:false,phase:"idle",scores:[0,0],round:1,names:["Joueur 1","Joueur 2"],goAt:0,timer:null,nextTimer:null,taps:[null,null],ready:[false,false],rpsChoices:[null,null],rpsRevealing:false,rpsTimers:[]};
+/* Sur PC, le joueur de gauche (0) joue avec A, celui de droite (1) avec P.
+   Sur téléphone, rien ne change : chacun tape son côté. */
+var localKeysDown={};
+function pcKeys(){try{return window.matchMedia("(hover:hover) and (pointer:fine)").matches}catch(e){return false}}
+function localKey(i){return i===0?"A":"P"}
+function clearLocalKeys(){
+  localKeysDown={};
+  ["lbKey","ltKey"].forEach(function(id){var b=$(id);if(b)b.classList.remove("pressed")});
+}
 $("modeLocal").addEventListener("click",function(){
   SFX.pop();vibe(25);
   $("localName1").value=store.get("name","")||"";
@@ -1907,7 +1954,7 @@ $("btnStartLocal").addEventListener("click",function(){
   store.set("name",$("localName1").value.trim());
   store.set("name2",$("localName2").value.trim());
   $("myName").value=$("localName1").value;
-  local.scores=[0,0];local.round=1;local.on=true;
+  local.scores=[0,0];local.round=1;local.on=true;clearLocalKeys();
   $("lbName").textContent=local.names[0];
   $("ltName").textContent=local.names[1];
   $("localGame").classList.add("on");
@@ -1938,15 +1985,16 @@ function localArm(firstDelay){
   local.phase="wait";local.taps=[null,null];local.ready=[false,false];
   $("btnLocalAgain").style.display="none";
   renderLocalScores(false);
-  localSet(0,"wait","Attends…","Ne tape pas avant le vert !");
-  localSet(1,"wait","Attends…","Ne tape pas avant le vert !");
+  var pc=pcKeys();
+  localSet(0,"wait","Attends…",pc?"N'appuie pas sur A avant le vert !":"Ne tape pas avant le vert !");
+  localSet(1,"wait","Attends…",pc?"N'appuie pas sur P avant le vert !":"Ne tape pas avant le vert !");
   SFX.wait();vibe(25);
   clearTimeout(local.timer);
   local.timer=setTimeout(function(){
     if(!local.on||local.phase!=="wait")return;
     local.phase="go";local.goAt=performance.now();
-    localSet(0,"go","TAPE !","Le plus rapide marque");
-    localSet(1,"go","TAPE !","Le plus rapide marque");
+    localSet(0,"go",pc?"APPUIE SUR A !":"TAPE !","Le plus rapide marque");
+    localSet(1,"go",pc?"APPUIE SUR P !":"TAPE !","Le plus rapide marque");
     SFX.go();vibe(60);
     /* Aucun minuteur d'annulation : on attend une tape, sans limite. */
   },(firstDelay||0)+1500+Math.random()*2600);
@@ -1962,13 +2010,13 @@ function localTap(i){
       else localArm(0);
     }else{
       localSet(i,"win","Prêt !","On attend "+local.names[1-i]+"…");
-      $("localMid").textContent=(local.round===9?"Manche décisive":"Manche "+local.round)+" — "+local.names[1-i]+", tape ton côté quand tu es prêt";
+      $("localMid").textContent=(local.round===9?"Manche décisive":"Manche "+local.round)+" — "+local.names[1-i]+(pcKeys()?", appuie sur "+localKey(1-i)+" quand tu es prêt":", tape ton côté quand tu es prêt");
     }
   }else if(local.phase==="wait"){
     local.phase="result";clearTimeout(local.timer);clearTimeout(local.nextTimer);
     var other=1-i;
     local.scores[other]++;
-    localSet(i,"false","Faux départ !","Tu as tapé avant le vert");
+    localSet(i,"false","Faux départ !",pcKeys()?"Tu as appuyé sur "+localKey(i)+" avant le vert":"Tu as tapé avant le vert");
     localSet(other,"win","Point pour toi !",local.names[i]+" a fait un faux départ");
     SFX.falseStart();vibe([90,50,90]);
     localAfterRound();
@@ -1978,7 +2026,7 @@ function localTap(i){
     local.taps[i]=ms;
     recordTime(local.names[i],ms,"Même écran");
     SFX.tap();vibe(35);
-    localSet(i,"win",ms+" ms","Tapé !");
+    localSet(i,"win",ms+" ms",pcKeys()?"Appuyé !":"Tapé !");
     if(local.taps[0]!=null&&local.taps[1]!=null){
       local.phase="result";clearTimeout(local.nextTimer);
       var winner=local.taps[0]<=local.taps[1]?0:1;
@@ -1994,8 +2042,8 @@ function localTap(i){
         if(local.phase!=="go")return;
         local.phase="result";
         local.scores[i]++;
-        localSet(i,"win","Point pour toi !",ms+" ms, l'autre n'a pas tapé à temps");
-        localSet(1-i,"lose","Trop lent","Tu n'as pas tapé à temps");
+        localSet(i,"win","Point pour toi !",ms+" ms, l'autre n'a pas "+(pcKeys()?"appuyé":"tapé")+" à temps");
+        localSet(1-i,"lose","Trop lent","Tu n'as pas "+(pcKeys()?"appuyé sur "+localKey(1-i):"tapé")+" à temps");
         SFX.win();vibe([40,50,40]);
         localAfterRound();
       },900);
@@ -2024,13 +2072,23 @@ function localAfterRound(){
   if(decisive){SFX.found();vibe([50,60,50,60,90])}
   [0,1].forEach(function(i){
     var sub=$(i===0?"lbSub":"ltSub");
-    sub.textContent+=decisive?
-      " — Égalité 4-4, manche décisive au pierre-feuille-ciseaux : tape ton côté quand tu es prêt":
-      " — tape ton côté quand tu es prêt pour la manche "+local.round;
+    if(pcKeys()){
+      sub.textContent+=decisive?
+        " — Égalité 4-4, manche décisive au pierre-feuille-ciseaux : appuie sur "+localKey(i)+" quand tu es prêt":
+        " — appuie sur "+localKey(i)+" quand tu es prêt pour la manche "+local.round;
+    }else{
+      sub.textContent+=decisive?
+        " — Égalité 4-4, manche décisive au pierre-feuille-ciseaux : tape ton côté quand tu es prêt":
+        " — tape ton côté quand tu es prêt pour la manche "+local.round;
+    }
   });
-  $("localMid").textContent=decisive?
-    "Égalité 4-4, manche décisive — tapez chacun votre côté quand vous êtes prêts":
-    "Pause — tapez chacun votre côté quand vous êtes prêts";
+  $("localMid").textContent=pcKeys()?
+    (decisive?
+      "Égalité 4-4, manche décisive — appuyez sur A et P quand vous êtes prêts":
+      "Pause — appuyez sur A et P quand vous êtes prêts"):
+    (decisive?
+      "Égalité 4-4, manche décisive — tapez chacun votre côté quand vous êtes prêts":
+      "Pause — tapez chacun votre côté quand vous êtes prêts");
 }
 /* Manche décisive même écran : chacun choisit en secret sur son côté.
    L'ordre des 3 choix est mélangé différemment de chaque côté et le
@@ -2153,8 +2211,34 @@ function revealLocalRps(){
 $("btnLocalRpsQuit").addEventListener("click",function(){$("btnLocalQuit").click()});
 $("halfBottom").addEventListener("pointerdown",function(e){e.preventDefault();localTap(0)});
 $("halfTop").addEventListener("pointerdown",function(e){e.preventDefault();localTap(1)});
+/* PC : A pour le joueur de gauche, P pour celui de droite.
+   Même action que taper son côté : faux départ, tape au vert,
+   et « prêt » pendant la pause entre les manches.
+   Touche maintenue = une seule action, pas de répétition. */
+document.addEventListener("keydown",function(e){
+  if(!local.on||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+  var t=e.target;
+  if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
+  var k=(e.key||"").toLowerCase();
+  var i=k==="a"?0:k==="p"?1:-1;
+  if(i<0||localKeysDown[k])return;
+  localKeysDown[k]=true;
+  e.preventDefault();
+  var badge=$(i===0?"lbKey":"ltKey");
+  if(badge)badge.classList.add("pressed");
+  localTap(i);
+});
+document.addEventListener("keyup",function(e){
+  var k=(e.key||"").toLowerCase();
+  delete localKeysDown[k];
+  if(k==="a"||k==="p"){
+    var badge=$(k==="a"?"lbKey":"ltKey");
+    if(badge)badge.classList.remove("pressed");
+  }
+});
+window.addEventListener("blur",clearLocalKeys);
 $("btnLocalQuit").addEventListener("click",function(){
-  local.on=false;clearTimeout(local.timer);clearTimeout(local.nextTimer);clearLocalRpsTimers();
+  local.on=false;clearTimeout(local.timer);clearTimeout(local.nextTimer);clearLocalRpsTimers();clearLocalKeys();
   $("localRps").hidden=true;
   $("localGame").classList.remove("on");
   $("localGame").setAttribute("aria-hidden","true");
