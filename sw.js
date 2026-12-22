@@ -1,22 +1,17 @@
 /* Duel Réflexes — fonctionnement hors ligne.
    À publier à côté de index.html (même dossier), avec le dossier assets/.
    Après une première visite en ligne, la page, le manifest, les icônes,
-   les polices Google et PeerJS sont gardés en cache : l'accueil, le Bot,
    le 2 joueurs même écran et la manche décisive marchent sans connexion.
    Le classement et les salons en ligne restent en réseau uniquement. */
 "use strict";
 
-var VERSION = "2026-12-22-lite-matchmaking-1";
+var VERSION = "2026-12-22-mqtt-relay-1";
 var CACHE_PREFIX = "duel-reflexes-";
 var STATIC_CACHE = CACHE_PREFIX + "static-" + VERSION;
 var RUNTIME_CACHE = CACHE_PREFIX + "runtime-" + VERSION;
 var CURRENT_CACHES = [STATIC_CACHE, RUNTIME_CACHE];
 
 var FONT_CSS_URL = "https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap";
-var PEERJS_URLS = [
-  "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js",
-  "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"
 ];
 
 /* Ressources du site lui-même. index.html est indispensable : si elle
@@ -110,10 +105,8 @@ self.addEventListener("install", function (event) {
             .map(scopeUrl)
             .filter(function (url) { return url !== indexUrl; })
             .map(function (url) { return fetchAndCache(cache, url); });
-          /* polices et PeerJS vivent dans le cache runtime, là où
              le gestionnaire fetch les relit ensuite */
           jobs.push(precacheFonts(runtimeCache));
-          PEERJS_URLS.forEach(function (url) {
             jobs.push(fetchAndCache(runtimeCache, url, { mode: "cors", credentials: "omit" }));
           });
           return Promise.allSettled(jobs);
@@ -194,7 +187,6 @@ function staleWhileRevalidate(event, cacheName) {
   });
 }
 
-/* Polices et PeerJS : adresses versionnées, cache d'abord. La feuille
    Google Fonts est rafraîchie en arrière-plan et ses fichiers de police
    sont (re)mis en cache au passage. */
 function handleFontCss(event) {
@@ -257,11 +249,9 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  if (url.hostname === "fonts.gstatic.com" || PEERJS_URLS.indexOf(url.href) !== -1) {
     event.respondWith(cacheFirst(event));
     return;
   }
 
-  /* Tout le reste (classement MantleDB, signalisation PeerJS…) :
      réseau uniquement, pour ne jamais afficher de données périmées. */
 });
