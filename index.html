@@ -16,8 +16,28 @@
 <meta name="description" content="Duel de réflexes en ligne avec code, matchmaking avec Bot hors ligne, ou 2 joueurs sur le même écran. Quand ça passe au vert, tape le plus vite. Premier à 5.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://unpkg.com">
+<script>
+/* Mode léger décidé avant le premier rendu (pas de flash d'animations) :
+   réglage manuel si l'utilisateur a choisi, sinon détection appareil faible. */
+(function(){
+  try{
+    var st=null;
+    try{st=JSON.parse(localStorage.getItem("duel-reflexes:settings")||"null")}catch(e){}
+    var lite;
+    if(st&&typeof st.lite==="boolean")lite=st.lite;
+    else{
+      var nav=navigator,conn=nav.connection||{};
+      lite=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)
+        ||conn.saveData===true
+        ||(typeof nav.deviceMemory==="number"&&nav.deviceMemory<=4)
+        ||(typeof nav.hardwareConcurrency==="number"&&nav.hardwareConcurrency>0&&nav.hardwareConcurrency<=4);
+    }
+    if(lite)document.documentElement.classList.add("lite");
+  }catch(e){}
+})();
+</script>
 <style>
 :root{
   --ink:#241d3a; --paper:#fffdf7;
@@ -31,7 +51,7 @@ html{scroll-behavior:smooth}
 body{
   margin:0;color:var(--ink);font-family:"Archivo",system-ui,sans-serif;
   background:linear-gradient(160deg,#efe9ff 0%,#e2d7ff 45%,#d8ccff 100%);
-  background-attachment:fixed;min-height:100dvh;overflow-x:hidden;
+  min-height:100dvh;overflow-x:hidden;
   padding-top:max(env(safe-area-inset-top,0px),0px);
   padding-bottom:var(--safe-b);
   touch-action:manipulation;
@@ -43,7 +63,7 @@ body::before{
 }
 @keyframes drift{to{transform:translate(34px,34px)}}
 #shapes{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.shape{position:absolute;opacity:.8;will-change:transform;animation:floaty var(--dur,7s) ease-in-out var(--del,0s) infinite alternate}
+.shape{position:absolute;opacity:.8;animation:floaty var(--dur,7s) ease-in-out var(--del,0s) infinite alternate}
 .shape.circle{border-radius:50%}
 .shape.ring{border-radius:50%;background:transparent!important;border:6px solid}
 .shape.square{border-radius:22%}
@@ -308,7 +328,7 @@ input.code-in{text-transform:uppercase;letter-spacing:.35em;text-align:center;fo
   height:16px;margin-top:12px;background:#efe9ff;border:2.5px solid var(--ink);
   border-radius:999px;overflow:hidden;
 }
-.mm-bar i{display:block;height:100%;width:100%;background:var(--green);border-radius:999px;transition:width .12s linear}
+.mm-bar i{display:block;height:100%;width:100%;background:var(--green);border-radius:999px;transform-origin:left center;transition:transform .25s linear}
 
 /* ---------- duel en ligne ---------- */
 #scr-duel.on{
@@ -1529,6 +1549,53 @@ input.txt:focus{animation:inputPop .35s cubic-bezier(.2,1.8,.4,1) both}
   .modes .tile:hover,.modes .tile:active{transform:none}
   .modes .tile::after{animation:none!important}
 }
+
+/* ================================================================
+   PERFORMANCE / MODE LÉGER
+   Appareils peu puissants : on coupe les animations infinies et les
+   effets qui repeignent de grandes zones (fond qui dérive, formes
+   flottantes, reflets, halos, balancements). Les couleurs, les cases
+   et les petits retours au toucher restent : beau, mais fluide.
+   ================================================================ */
+/* onglet en arrière-plan : plus rien ne bouge */
+body.doc-hidden *,body.doc-hidden *::before,body.doc-hidden *::after{animation-play-state:paused!important}
+/* pendant un duel : le fond se calme, toute la puissance pour le jeu */
+body.in-game #shapes{display:none}
+body.in-game::before{animation:none}
+body.in-game{animation:none}
+html.lite body{animation:none;background-size:auto}
+html.lite body::before{animation:none;opacity:.28}
+html.lite #shapes{display:none}
+html.lite .hero h1 .ltr,html.lite .bolt-badge,html.lite .chip,html.lite .chip .dot,
+html.lite .tile::before,html.lite .card::before,html.lite .how .step,
+html.lite .lb-card,html.lite .code-box,html.lite .invite-banner,
+html.lite .toggle svg,html.lite .back-btn svg,html.lite .topbar h2,
+html.lite .big-btn::after,html.lite .big-btn.pulse,html.lite .big-btn svg,html.lite .quit-btn svg,
+html.lite #scr-online::before,html.lite #scr-salon::before,html.lite #scr-match::before,
+html.lite .player-row,html.lite .player-row .avatar,html.lite .ready-tag.yes,
+html.lite .radar .core svg,html.lite #matchStatus,html.lite .mm-count,
+html.lite .mm-count .mm-num,html.lite .mm-bar i,
+html.lite .round-label,html.lite .round-sub,html.lite .scoreboard .vs,html.lite .rps-vs .vs,
+html.lite .score-card,html.lite .pips i.on,html.lite .score-card.me .nm,html.lite .score-card.opp .nm,
+html.lite .tap-zone.wait,html.lite .tap-zone.wait .tz-big,
+html.lite .tap-zone.go,html.lite .tap-zone.go::before,html.lite .tap-zone.go .tz-big,html.lite .tap-zone.go .tz-ico,
+html.lite .tap-zone.win .tz-ico,html.lite .tap-zone.win .tz-big,
+html.lite .rps-zone,html.lite .rps-hand,html.lite .rps-choice,html.lite .rps-choice svg,html.lite .rps-what,
+html.lite .half .h-name,html.lite .half .h-round,html.lite .half.wait .h-msg,
+html.lite .half.go .h-msg,html.lite .half.win .h-msg,html.lite .half.go .h-key,
+html.lite .center-band .cb-mid,html.lite .lrps-title,html.lite .lrps-status,
+html.lite .err.on,html.lite .lb-row:first-child,html.lite .screen.on{animation:none!important}
+html.lite .radar::before{animation-duration:4.5s}
+html.lite .card,html.lite .tile,html.lite .big-btn,html.lite .mm-count{box-shadow:4px 4px 0 var(--ink)}
+html.lite .modes .tile:hover,html.lite .modes .tile:active{
+  transform:translateY(-4px) scale(1.02);
+  box-shadow:0 0 0 4px #fff,0 0 0 7px var(--glow),7px 9px 0 var(--ink);
+  filter:none;
+}
+html.lite .modes .tile::after{display:none}
+html.lite .spark,html.lite #goFlash{display:none!important}
+#tglLite{background:linear-gradient(150deg,#fffdf7,#b8f7c1)}
+.mm-actions{display:flex;flex-direction:column;gap:12px;margin-top:16px}
 </style>
 <style data-fix-scroll-iphone>
 [data-generated-space-root]{position:static !important;overflow:visible !important;inset:auto !important;min-height:100dvh;}
@@ -1573,7 +1640,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
       </button>
       <button class="tile" id="modeMatch" style="background:var(--pink);--d:.35s">
         <span class="ico" data-ic="radar"></span>
-        <span><h2>Matchmaking</h2><p>On cherche d'abord un vrai joueur. Si personne n'arrive après 10 secondes, un Bot prend le relais.</p></span>
+        <span><h2>Matchmaking</h2><p>On cherche d'abord un vrai joueur pendant 25 secondes. Si personne n'arrive, un Bot prend le relais.</p></span>
         <span class="arrow" data-ic="arrow"></span>
       </button>
       <button class="tile" id="modeLocal" style="background:var(--green);--d:.45s">
@@ -1586,6 +1653,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     <div class="toggles">
       <button class="toggle" id="tglSound" aria-pressed="true"></button>
       <button class="toggle" id="tglVibe" aria-pressed="true"></button>
+      <button class="toggle" id="tglLite" aria-pressed="false"></button>
     </div>
 
     <div class="card lb-card" style="--d:.55s">
@@ -1650,6 +1718,8 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
       <button class="big-btn" id="btnReady" style="background:var(--green)" disabled><span data-ic="bolt"></span>Je suis prêt</button>
       <p class="hint" id="salonStatus">En attente de ton pote<span class="waiting-dots"><i></i><i></i><i></i></span></p>
       <div class="err" id="salonErr"></div>
+      <button class="big-btn" id="btnSalonRetry" style="background:var(--blue);display:none"><span data-ic="again"></span>Réessayer la connexion</button>
+      <button class="big-btn" id="btnSalonBot" style="background:var(--pink);display:none"><span data-ic="radar"></span>Jouer contre le Bot à la place</button>
     </div>
   </section>
 
@@ -1665,11 +1735,14 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     </div>
     <p class="hint" id="matchStatus" style="font-size:19px">Recherche d'un vrai joueur<span class="waiting-dots"><i></i><i></i><i></i></span></p>
     <div class="mm-count" id="mmCountBox">
-      <div class="mm-num" id="mmCount">10 s</div>
+      <div class="mm-num" id="mmCount">25 s</div>
       <div class="mm-lbl" id="mmCountLbl">Si aucun joueur n'arrive, un duel contre le Bot commence tout seul.</div>
       <div class="mm-bar" aria-hidden="true"><i id="mmBarFill"></i></div>
     </div>
-    <p class="hint">Un vrai joueur qui arrive pendant la recherche passe toujours en priorité. Garde cette page ouverte.</p>
+    <p class="hint">Un vrai joueur qui arrive pendant la recherche passe toujours en priorité. Pour jouer avec un pote, lancez le matchmaking en même temps, chacun sur son téléphone, et gardez cette page ouverte.</p>
+    <div class="mm-actions">
+      <button class="big-btn" id="btnMatchBot" style="background:var(--green)"><span data-ic="radar"></span>Jouer contre le Bot maintenant</button>
+    </div>
     <div class="err" id="matchErr"></div>
   </section>
 
@@ -1829,6 +1902,7 @@ var IC={
  again:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M40 24a16 16 0 1 1-4.7-11.3" stroke="#241d3a" stroke-width="4.5" stroke-linecap="round"/><path d="M41 4v10H31" stroke="#241d3a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  sound:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M8 19v10h8l13 11V8L16 19H8z" fill="#7bdff2" stroke="#241d3a" stroke-width="3" stroke-linejoin="round"/><path d="M35 16c3.5 4.5 3.5 11.5 0 16M40 11c6 7.5 6 18.5 0 26" stroke="#241d3a" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>',
  vibe:'<svg class="ic" viewBox="0 0 48 48" fill="none"><rect x="17" y="7" width="14" height="34" rx="4" fill="#cdb4ff" stroke="#241d3a" stroke-width="3"/><path d="M9 15v18M39 15v18M4 20v8M44 20v8" stroke="#241d3a" stroke-width="3.5" stroke-linecap="round"/></svg>',
+ lite:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M7 38a19 19 0 1 1 34 0" fill="#b8f7c1" stroke="#241d3a" stroke-width="3" stroke-linejoin="round"/><path d="M24 34 34 17" stroke="#241d3a" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="34" r="4" fill="#ffd166" stroke="#241d3a" stroke-width="3"/></svg>',
  wifiOff:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M7 18c10-8 24-8 34 0M13 26c7-5.5 15-5.5 22 0M19 33.5c3.2-2.4 6.8-2.4 10 0" stroke="#241d3a" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="40" r="3.4" fill="#ff6b6b" stroke="#241d3a" stroke-width="2.5"/><path d="M8 7l32 34" stroke="#ff6b6b" stroke-width="5" stroke-linecap="round"/></svg>',
  hand:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M16 44V22a4 4 0 0 1 8 0V12a4 4 0 0 1 8 0v10a4 4 0 0 1 8 0v12c0 8-6 12-13 12S14 40 11 33l-3.5-8A4 4 0 0 1 15 21l1 3" fill="#fffdf7" stroke="#241d3a" stroke-width="3" stroke-linejoin="round"/></svg>',
  wait:'<svg class="ic" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="26" r="17" fill="#fffdf7" stroke="#241d3a" stroke-width="3"/><path d="M24 16v10l7 5M18 4h12" stroke="#241d3a" stroke-width="3.5" stroke-linecap="round"/></svg>',
@@ -1853,17 +1927,21 @@ $("boltBadge").innerHTML=IC.bolt;
   $("mainTitle").innerHTML=html;
 })();
 
-/* formes flottantes */
-(function(){
+/* formes flottantes : 14 seulement (avant 30, chacune animée en
+   continu), et aucune en mode léger */
+function makeShapes(){
+  var box=$("shapes");
+  if(!box||box.children.length||document.documentElement.classList.contains("lite"))return;
   var cols=["#ff8fab","#ffd166","#7bdff2","#95e6a3","#cdb4ff","#ffb26b","#8ef0d2"];
   var kinds=["circle","ring","square","triangle","star","plus"];
-  var box=$("shapes"),html="";
-  for(var i=0;i<30;i++){
-    var s=14+Math.random()*38;
-    html+='<div class="shape '+kinds[i%kinds.length]+'" style="left:'+(Math.random()*96)+'%;top:'+(Math.random()*96)+'%;width:'+s+'px;height:'+s+'px;background:'+cols[i%cols.length]+';border-color:'+cols[i%cols.length]+';--dur:'+(5+Math.random()*6)+'s;--del:'+(-Math.random()*6)+'s"></div>';
+  var html="";
+  for(var i=0;i<14;i++){
+    var sz=14+Math.random()*34;
+    html+='<div class="shape '+kinds[i%kinds.length]+'" style="left:'+(Math.random()*96)+'%;top:'+(Math.random()*96)+'%;width:'+sz+'px;height:'+sz+'px;background:'+cols[i%cols.length]+';border-color:'+cols[i%cols.length]+';--dur:'+(6+Math.random()*6)+'s;--del:'+(-Math.random()*6)+'s"></div>';
   }
   box.innerHTML=html;
-})();
+}
+makeShapes();
 
 /* ---------- stockage sur l'appareil ---------- */
 var store={
@@ -1871,6 +1949,39 @@ var store={
   set:function(k,v){try{localStorage.setItem("duel-reflexes:"+k,JSON.stringify(v))}catch(e){}}
 };
 var settings=store.get("settings",{sound:true,vibe:true});
+/* ---------- mode léger ----------
+   La classe "lite" est posée avant le premier rendu (script dans le
+   head) : réglage manuel si l'utilisateur a choisi avec le bouton,
+   sinon détection (mémoire, cœurs, économie de données, mouvement
+   réduit). Ici on ajoute une sonde de fluidité réelle : si l'accueil
+   tourne sous ~30 images/seconde, on bascule en léger tout seul. */
+function isLite(){return document.documentElement.classList.contains("lite")}
+function applyLite(on,manual){
+  document.documentElement.classList.toggle("lite",!!on);
+  if(manual){settings.lite=!!on;store.set("settings",settings)}
+  if(!on)makeShapes();
+  if(typeof renderToggles==="function")renderToggles();
+}
+(function fpsProbe(){
+  if(isLite()||typeof settings.lite==="boolean")return;
+  if(document.visibilityState!=="visible")return;
+  var frames=0,start=0;
+  function step(t){
+    if(!start)start=t;
+    frames++;
+    if(t-start<1200){requestAnimationFrame(step);return}
+    var fps=frames*1000/(t-start);
+    if(fps<30&&typeof settings.lite!=="boolean"&&!isLite()){
+      applyLite(true,false);
+      toast("Mode léger activé pour garder le jeu fluide sur cet appareil");
+    }
+  }
+  requestAnimationFrame(step);
+})();
+/* onglet caché : on gèle toutes les animations */
+document.addEventListener("visibilitychange",function(){
+  document.body.classList.toggle("doc-hidden",document.visibilityState!=="visible");
+});
 try{localStorage.removeItem("duel-reflexes:leaderboard")}catch(e){}
 
 /* ---------- hors ligne ----------
@@ -1973,7 +2084,7 @@ function loadGlobalBoard(){
   boardFetch(LB_LIST).then(function(data){
     var paths=((data&&data.entries)||[]).filter(function(e){
       return e&&typeof e.path==="string"&&e.path.indexOf("scores/")===0;
-    }).slice(0,100);
+    }).slice(0,60);
     return Promise.all(paths.map(function(p){
       return boardFetch(LB_BASE+"/"+p.path)
         .then(function(e){return validBoardEntry(e,p.path)})
@@ -2077,7 +2188,9 @@ $("lbRefresh").addEventListener("click",function(){
   boardLoaded=false;loadGlobalBoard();flushPendingBoard();
 });
 renderLeaderboard();
-loadGlobalBoard();
+/* classement chargé après l'accueil : il ne doit pas ralentir
+   l'ouverture du jeu, surtout sur un appareil faible */
+setTimeout(function(){loadGlobalBoard()},isLite()?3000:1200);
 
 /* ---------- son + vibrations ---------- */
 var AC=null;
@@ -2111,20 +2224,30 @@ var SFX={
 };
 function vibe(pattern){if(settings.vibe&&navigator.vibrate){try{navigator.vibrate(pattern)}catch(e){}}}
 function renderToggles(){
-  var s=$("tglSound"),v=$("tglVibe");
+  var s=$("tglSound"),v=$("tglVibe"),l=$("tglLite");
   s.innerHTML=IC.sound+"Son "+(settings.sound?"oui":"non");
   v.innerHTML=IC.vibe+"Vibrations "+(settings.vibe?"oui":"non");
+  if(l){
+    l.innerHTML=IC.lite+"Mode léger "+(isLite()?"oui":"non");
+    l.classList.toggle("off",!isLite());
+    l.setAttribute("aria-pressed",isLite());
+  }
   s.classList.toggle("off",!settings.sound);v.classList.toggle("off",!settings.vibe);
   s.setAttribute("aria-pressed",settings.sound);v.setAttribute("aria-pressed",settings.vibe);
 }
 $("tglSound").addEventListener("click",function(){settings.sound=!settings.sound;store.set("settings",settings);renderToggles();if(settings.sound)SFX.pop();vibe(20)});
 $("tglVibe").addEventListener("click",function(){settings.vibe=!settings.vibe;store.set("settings",settings);renderToggles();SFX.click();vibe(40)});
+$("tglLite").addEventListener("click",function(){
+  applyLite(!isLite(),true);SFX.pop();vibe(25);
+  toast(isLite()?"Mode léger : animations réduites, jeu plus fluide":"Mode léger désactivé : animations complètes");
+});
 renderToggles();
 
 /* ---------- écrans / toast / confettis ---------- */
 function show(id){
   $$(".screen").forEach(function(s){s.classList.remove("on")});
   $(id).classList.add("on");
+  document.body.classList.toggle("in-game",id==="scr-duel");
   window.scrollTo(0,0);
 }
 var toastTimer=null;
@@ -2138,7 +2261,7 @@ function reducedMotion(){
 function confetti(count){
   if(reducedMotion())return;
   var box=$("confetti"),cols=["#ff8fab","#ffd166","#7bdff2","#95e6a3","#cdb4ff","#ffb26b","#8ef0d2"];
-  var total=count||90;
+  var total=Math.min(count||90,isLite()?24:70);
   for(var i=0;i<total;i++){
     var p=document.createElement("div");p.className="confetti-piece";
     var sz=7+Math.random()*10,kind=Math.random();
@@ -2155,14 +2278,14 @@ function confetti(count){
     (function(el){setTimeout(function(){el.remove()},4000)})(p);
   }
 }
-function burst(){confetti(34)} /* petite pluie quand un point est marqué */
+function burst(){confetti(isLite()?10:20)} /* petite pluie quand un point est marqué */
 /* étincelles colorées là où on touche un bouton */
 function sparkle(x,y){
-  if(reducedMotion()||typeof x!=="number"||typeof y!=="number")return;
+  if(isLite()||reducedMotion()||typeof x!=="number"||typeof y!=="number")return;
   var cols=["#ff8fab","#ffd166","#7bdff2","#95e6a3","#cdb4ff","#ffb26b"];
-  for(var i=0;i<9;i++){
+  for(var i=0;i<6;i++){
     var el=document.createElement("div");el.className="spark";
-    var sz=7+Math.random()*8,ang=(Math.PI*2*i)/9+Math.random()*.6,dist=42+Math.random()*58;
+    var sz=7+Math.random()*8,ang=(Math.PI*2*i)/6+Math.random()*.6,dist=42+Math.random()*58;
     el.style.left=x+"px";el.style.top=y+"px";el.style.width=sz+"px";el.style.height=sz+"px";
     el.style.background=cols[i%cols.length];
     el.style.borderRadius=Math.random()>.45?"50%":"3px";
@@ -2174,7 +2297,7 @@ function sparkle(x,y){
 }
 /* anneau d'onde spectaculaire au moment du vert */
 function goFlash(){
-  if(reducedMotion())return;
+  if(isLite()||reducedMotion())return;
   var el=$("goFlash");
   if(!el){el=document.createElement("div");el.id="goFlash";el.setAttribute("aria-hidden","true");document.body.appendChild(el)}
   el.classList.remove("on");void el.offsetWidth;el.classList.add("on");
@@ -2241,7 +2364,11 @@ var PEER_OPTS={debug:0,config:{iceServers:[
   {urls:["turn:eu-0.turn.peerjs.com:3478?transport=tcp","turn:us-0.turn.peerjs.com:3478?transport=tcp"],
    username:"peerjs",credential:"peerjsp"},
   {urls:["turns:eu-0.turn.peerjs.com:5349?transport=tcp","turns:us-0.turn.peerjs.com:5349?transport=tcp"],
-   username:"peerjs",credential:"peerjsp"}
+   username:"peerjs",credential:"peerjsp"},
+  {urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443"],
+   username:"openrelayproject",credential:"openrelayproject"},
+  {urls:"turns:openrelay.metered.ca:443?transport=tcp",
+   username:"openrelayproject",credential:"openrelayproject"}
 ]}};
 function makePeer(id){
   return id?new Peer(id,PEER_OPTS):new Peer(PEER_OPTS);
@@ -2249,6 +2376,15 @@ function makePeer(id){
 /* Charge PeerJS si le premier CDN n'a pas répondu, et attend
    vraiment la fin du chargement avant de continuer (avant, on
    affichait une erreur dès le premier clic). */
+/* PeerJS n'est plus chargé dans le head (il bloquait l'ouverture du
+   jeu, ~90 Ko) : on le charge à la demande, avec 3 CDN en chaîne si
+   l'un ne répond pas, et on le précharge en arrière-plan quand
+   l'appareil et la connexion le permettent. */
+var PEER_CDNS=[
+  "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js",
+  "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"
+];
 var peerLibWaiters=null;
 function ensurePeerLib(ok,fail){
   if(typeof Peer!=="undefined"){ok();return}
@@ -2261,13 +2397,38 @@ function ensurePeerLib(ok,fail){
     var waiters=peerLibWaiters;peerLibWaiters=null;
     waiters.forEach(function(w){loaded?w[0]():w[1]()});
   };
-  var sc=document.createElement("script");
-  sc.src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js";
-  sc.onload=function(){finish(typeof Peer!=="undefined")};
-  sc.onerror=function(){finish(false)};
-  document.head.appendChild(sc);
-  setTimeout(function(){finish(typeof Peer!=="undefined")},7000);
+  var idx=0;
+  var tryNext=function(){
+    if(done)return;
+    if(typeof Peer!=="undefined"){finish(true);return}
+    if(idx>=PEER_CDNS.length){finish(false);return}
+    var sc=document.createElement("script");
+    var settled=false;
+    var next=function(){if(settled)return;settled=true;tryNext()};
+    sc.src=PEER_CDNS[idx++];
+    sc.onload=function(){if(typeof Peer!=="undefined")finish(true);else next()};
+    sc.onerror=next;
+    document.head.appendChild(sc);
+    setTimeout(next,6000);
+  };
+  tryNext();
 }
+function preloadPeerLib(){
+  if(typeof Peer!=="undefined"||isOffline())return;
+  ensurePeerLib(function(){},function(){});
+}
+/* préchargement discret après l'ouverture (pas en mode léger ni en
+   économie de données : là, on charge seulement si on joue en ligne) */
+setTimeout(function(){
+  var conn=navigator.connection||{};
+  if(isLite()||conn.saveData)return;
+  if(window.requestIdleCallback)requestIdleCallback(preloadPeerLib,{timeout:4000});
+  else preloadPeerLib();
+},2500);
+["modeOnline","modeMatch"].forEach(function(id){
+  var el=$(id);
+  if(el)el.addEventListener("pointerdown",preloadPeerLib);
+});
 function peerLibError(){
   show("scr-online");
   onlineError("onlineErr","Le mode en ligne n'a pas pu se charger. Vérifie ta connexion, puis réessaie.");
@@ -2311,6 +2472,29 @@ function offlineSalonBlocked(fromMatchmaking){
   return true;
 }
 
+/* ----- secours salon : réessayer, ou Bot si on venait du matchmaking ----- */
+var lastSalonAction=null;
+function salonRecovery(showBot){
+  $("btnSalonRetry").style.display="";
+  $("btnSalonBot").style.display=showBot?"":"none";
+}
+function hideSalonRecovery(){
+  $("btnSalonRetry").style.display="none";
+  $("btnSalonBot").style.display="none";
+}
+$("btnSalonRetry").addEventListener("click",function(){
+  SFX.pop();vibe(25);hideSalonRecovery();
+  if(!lastSalonAction)return;
+  if(lastSalonAction.kind==="join")joinSalon(lastSalonAction.code,0,lastSalonAction.fromMM);
+  else createSalon(lastSalonAction.code,lastSalonAction.fromMM,0);
+});
+$("btnSalonBot").addEventListener("click",function(){
+  SFX.pop();vibe(25);hideSalonRecovery();
+  mmSession++;mmCancelled=false;mmFound=false;mmBotStarted=false;mmPending=false;
+  mmStopCountdown();mmCleanup();
+  startBotDuel();
+});
+
 /* ----- création / jonction de salon ----- */
 function createSalon(code,fromMatchmaking,attempt){
   attempt=attempt||0;
@@ -2318,11 +2502,16 @@ function createSalon(code,fromMatchmaking,attempt){
   if(typeof Peer==="undefined"){
     show("scr-salon");
     $("salonStatus").innerHTML="Chargement du mode en ligne<span class='waiting-dots'><i></i><i></i><i></i></span>";
-    ensurePeerLib(function(){createSalon(code,fromMatchmaking,attempt)},peerLibError);
+    ensurePeerLib(function(){createSalon(code,fromMatchmaking,attempt)},function(){
+      if(fromMatchmaking)mmFallbackToBot("Mode en ligne indisponible pour le moment.","On lance un duel contre le Bot.");
+      else peerLibError();
+    });
     return;
   }
   destroyPeer();resetOnlineState();
   isHost=true;salonCode=code||randomCode();
+  lastSalonAction={kind:"create",code:salonCode,fromMM:!!fromMatchmaking};
+  hideSalonRecovery();
   show("scr-salon");renderSalon();
   $("salonErr").classList.remove("on");
   $("salonStatus").innerHTML="Création du salon<span class='waiting-dots'><i></i><i></i><i></i></span>";
@@ -2335,7 +2524,8 @@ function createSalon(code,fromMatchmaking,attempt){
     if(peer!==p||opened||oppName)return;
     if(attempt<3){createSalon(salonCode,fromMatchmaking,attempt+1);return}
     $("salonStatus").textContent="Création du salon impossible pour le moment.";
-    onlineError("salonErr","Le serveur en ligne ne répond pas. Vérifie ta connexion, puis réessaie de créer un salon.");
+    onlineError("salonErr","Le serveur en ligne ne répond pas. Vérifie ta connexion, puis réessaie.");
+    salonRecovery(fromMatchmaking);
   },9000);
   p.on("open",function(){
     if(peer!==p)return;
@@ -2374,63 +2564,78 @@ function createSalon(code,fromMatchmaking,attempt){
     if(err&&err.type==="unavailable-id"&&attempt<5){later(function(){if(peer===p)createSalon(salonCode,fromMatchmaking,attempt+1)},1200);return}
     if(!opened&&attempt<3){later(function(){if(peer===p)createSalon(salonCode,fromMatchmaking,attempt+1)},1200);return}
     onlineError("salonErr",isOffline()?OFFLINE_ONLINE_MSG:"Petit souci de connexion ("+(err&&err.type||"réseau")+"). Réessaie.");
+    salonRecovery(fromMatchmaking);
   });
 }
 var joinSeq=0;
-var JOIN_MAX_ATTEMPTS=8;
 function joinSalon(code,attempt,fromMatchmaking){
   attempt=attempt||0;
   var mySeq=++joinSeq;
+  var maxAttempts=fromMatchmaking?10:8;
   if(offlineSalonBlocked(fromMatchmaking))return;
   if(typeof Peer==="undefined"){
     isHost=false;salonCode=code;show("scr-salon");renderSalon();
     $("salonStatus").innerHTML="Chargement du mode en ligne<span class='waiting-dots'><i></i><i></i><i></i></span>";
-    ensurePeerLib(function(){if(mySeq===joinSeq)joinSalon(code,attempt,fromMatchmaking)},peerLibError);
+    ensurePeerLib(function(){if(mySeq===joinSeq)joinSalon(code,attempt,fromMatchmaking)},function(){
+      if(fromMatchmaking)mmFallbackToBot("Mode en ligne indisponible pour le moment.","On lance un duel contre le Bot.");
+      else peerLibError();
+    });
     return;
   }
   if(attempt>0){try{if(peer)peer.destroy()}catch(e){}conn=null;connected=false}
-  if(attempt===0){destroyPeer();resetOnlineState();isHost=false;salonCode=code;show("scr-salon");renderSalon();$("salonErr").classList.remove("on")}
-  $("salonStatus").innerHTML="Connexion au salon "+code+(attempt>0?" (essai "+(attempt+1)+"/"+JOIN_MAX_ATTEMPTS+")":"")+"<span class='waiting-dots'><i></i><i></i><i></i></span>";
+  if(attempt===0){
+    destroyPeer();resetOnlineState();isHost=false;salonCode=code;
+    lastSalonAction={kind:"join",code:code,fromMM:!!fromMatchmaking};
+    hideSalonRecovery();
+    show("scr-salon");renderSalon();$("salonErr").classList.remove("on");
+  }
+  $("salonStatus").innerHTML=(fromMatchmaking?"Joueur trouvé ! Connexion au duel":"Connexion au salon "+code)
+    +(attempt>0?" (essai "+(attempt+1)+"/"+maxAttempts+")":"")
+    +"<span class='waiting-dots'><i></i><i></i><i></i></span>";
   var p=makePeer();
   peer=p;
-  /* délai max par essai : avant, si la connexion entre les deux
-     téléphones n'aboutissait pas, ça chargeait pour toujours.
-     Maintenant on réessaie tout seul avec une connexion neuve. */
-  later(function(){
-    if(mySeq!==joinSeq||oppName)return;
-    if(!$("scr-salon").classList.contains("on"))return;
-    joinFailed(code,attempt,fromMatchmaking);
-  },8000);
+  var attemptDone=false;
+  var failOnce=function(){
+    if(attemptDone||mySeq!==joinSeq||oppName)return;
+    attemptDone=true;
+    joinFailed(code,attempt,fromMatchmaking,maxAttempts);
+  };
+  /* délai max par essai : si la connexion entre les deux téléphones
+     n'aboutit pas, on réessaie tout seul avec une connexion neuve,
+     une seule fois par essai, puis on affiche un vrai message. */
+  later(failOnce,7000);
   p.on("open",function(){
-    if(mySeq!==joinSeq||peer!==p)return;
+    if(mySeq!==joinSeq||peer!==p||attemptDone)return;
     conn=p.connect(PREFIX+code.toLowerCase(),{reliable:true});
     setupConn();
-    conn.on("error",function(){if(mySeq===joinSeq&&!oppName)joinFailed(code,attempt,fromMatchmaking)});
-    /* échec réseau direct détecté : réessai immédiat, sans attendre le délai max */
+    conn.on("error",failOnce);
     try{
       var pc=conn.peerConnection;
       if(pc)pc.addEventListener("iceconnectionstatechange",function(){
-        if(mySeq===joinSeq&&!oppName&&(pc.iceConnectionState==="failed"))joinFailed(code,attempt,fromMatchmaking);
+        if(pc.iceConnectionState==="failed")failOnce();
       });
     }catch(e){}
   });
   p.on("error",function(err){
     if(mySeq!==joinSeq||oppName)return;
     if(offlineSalonBlocked(fromMatchmaking))return;
-    /* salon pas (encore) visible sur le serveur : ton pote est peut-être
-       en train de le créer ou de se reconnecter, on réessaie plus longtemps */
-    joinFailed(code,attempt,fromMatchmaking);
+    /* salon pas (encore) visible : l'hôte est peut-être en train de
+       le créer ou de se reconnecter, on réessaie */
+    failOnce();
   });
 }
-function joinFailed(code,attempt,fromMatchmaking){
+function joinFailed(code,attempt,fromMatchmaking,maxAttempts){
   if(offlineSalonBlocked(fromMatchmaking))return;
-  if(attempt+1<JOIN_MAX_ATTEMPTS){
-    var delay=Math.min(900+attempt*350,2600);
+  if(attempt+1<maxAttempts){
+    var delay=Math.min(800+attempt*300,2200);
     later(function(){joinSalon(code,attempt+1,fromMatchmaking)},delay);
     return;
   }
-  $("salonStatus").textContent="Connexion au salon "+code+" impossible.";
-  onlineError("salonErr","On n'arrive pas à rejoindre ton pote. Vérifie le code, demande-lui de garder le salon ouvert sur son écran, puis réessaie. Si ça bloque encore, crée un salon et envoie-lui ton code à la place.");
+  $("salonStatus").textContent="Connexion impossible pour le moment.";
+  onlineError("salonErr",fromMatchmaking?
+    "On a trouvé un joueur, mais la connexion entre vos deux téléphones n'a pas abouti (réseau). Réessaie le matchmaking, ou joue contre le Bot en attendant.":
+    "On n'arrive pas à rejoindre ton pote. Vérifie le code, demande-lui de garder le salon ouvert sur son écran, puis réessaie. Si ça bloque encore, crée un salon et envoie-lui ton code à la place.");
+  salonRecovery(fromMatchmaking);
 }
 function setupConn(){
   var c=conn;
@@ -2478,7 +2683,7 @@ function startClockSync(){
   var sendPing=function(){
     if(!connected)return;
     pingCount++;send({t:"ping",t0:Date.now()});
-    later(sendPing,pingCount<8?300:2500);
+    later(sendPing,pingCount<6?300:4000);
   };
   sendPing();
 }
@@ -2558,6 +2763,7 @@ function renderSalon(){
   btn.disabled=!oppName;
   btn.innerHTML=IC.bolt+(myReady?"Prêt ! (appuie pour annuler)":"Je suis prêt");
   btn.style.background=myReady?"var(--mint)":"var(--green)";
+  if(oppName)hideSalonRecovery();
   if(oppName&&!matchOver){
     $("salonStatus").textContent=myReady&&oppReady?"C'est parti !":
       myReady?"Tu es prêt. On attend "+oppName+".":
@@ -3094,9 +3300,10 @@ onMessage=function(m){
   for(var i=0;i<tiles.length;i++){
     (function(tile){
       tile.addEventListener("pointermove",function(e){
+        if(isLite())return;
         if(e.pointerType==="mouse"||e.pointerType==="pen")setTilt(tile,e);
       });
-      tile.addEventListener("pointerdown",function(e){setTilt(tile,e)});
+      tile.addEventListener("pointerdown",function(e){if(!isLite())setTilt(tile,e)});
       tile.addEventListener("pointerleave",function(){resetTilt(tile)});
       tile.addEventListener("pointercancel",function(){resetTilt(tile)});
       tile.addEventListener("blur",function(){resetTilt(tile)});
@@ -3121,59 +3328,35 @@ $("btnJoin").addEventListener("click",function(){
 $("joinCode").addEventListener("keydown",function(e){if(e.key==="Enter")$("btnJoin").click()});
 
 /* ================================================================
-   MATCHMAKING — file via l'identifiant lobby partagé.
-   On cherche d'abord un vrai joueur pendant 10 secondes (compte à
-   rebours affiché). Un vrai joueur qui arrive pendant la recherche
-   passe toujours en priorité ; si personne n'est là à la fin, un
-   duel contre le Bot commence automatiquement.
+   MATCHMAKING — vrai joueur en priorité, Bot ensuite.
+   Pourquoi ça ne marchait pas avant :
+   1) La recherche ne durait que 10 s : si ton pote lançait le
+      matchmaking quelques secondes après toi, tu étais déjà en duel
+      contre le Bot et vous ne vous trouviez jamais. Maintenant 25 s,
+      avec un bouton pour jouer contre le Bot tout de suite.
+   2) Il n'y avait qu'UNE place d'attente partagée : si un onglet
+      fantôme (téléphone verrouillé, page restée ouverte) la gardait,
+      tout le monde essayait de rejoindre ce fantôme en boucle.
+      Maintenant 4 places : si une ne répond pas, on passe à la
+      suivante et les vrais joueurs se retrouvent quand même.
+   3) Les réessais se marchaient dessus (erreur + délai + fermeture
+      programmaient chacun le leur et se détruisaient en pleine
+      connexion). Maintenant un seul essai à la fois, les réponses
+      périmées sont ignorées.
+   4) L'hôte crée le salon AVANT d'envoyer le code, et garde la place
+      d'attente jusqu'à l'accusé de réception de l'autre : plus de
+      code envoyé vers un salon qui n'existe pas encore.
+   Compatible avec l'ancienne version (même première place, même
+   message mm-go) : un pote pas encore à jour peut toujours te trouver.
    ================================================================ */
-var MM_SEARCH_MS=10000;
-var mmCancelled=false,mmPeer=null,mmConn=null,mmTries=0;
+var MM_SEARCH_MS=25000;
+var MM_SLOTS=[LOBBY_ID,"duel-reflexes-lobby-v2","duel-reflexes-lobby-v3","duel-reflexes-lobby-v4"];
+var mmCancelled=false,mmPeer=null,mmConn=null;
 var mmFound=false,mmPending=false,mmDeadline=0,mmTick=null,mmExtensions=0;
-var mmSession=0,mmBotStarted=false;
-function mmFallbackToBot(status,label){
-  var session=mmSession;
-  mmStopCountdown();mmCleanup();
-  $("mmCountBox").style.display="";
-  $("matchStatus").textContent=status;
-  $("mmCount").textContent="Bot";
-  $("mmCountLbl").textContent=label;
-  $("mmBarFill").style.width="0%";
-  later(function(){
-    if(session===mmSession&&!mmCancelled&&!mmFound)startBotDuel();
-  },900);
-}
-$("modeMatch").addEventListener("click",function(){
-  SFX.pop();vibe(25);
-  store.set("name",$("myName").value.trim());
-  mmSession++;
-  mmCancelled=false;mmTries=0;mmFound=false;mmPending=false;mmExtensions=0;mmBotStarted=false;
-  show("scr-match");
-  $("matchErr").classList.remove("on");
-  $("mmCountBox").style.display="";
-  if(isOffline()){
-    /* hors ligne : aucun vrai joueur possible, Bot direct sans attendre */
-    mmFallbackToBot(
-      "Sans connexion : pas de vrai joueur possible.",
-      "Duel contre le Bot, 100 % hors ligne. La manche décisive marche aussi."
-    );
-    return;
-  }
-  $("matchStatus").innerHTML="Recherche d'un vrai joueur<span class='waiting-dots'><i></i><i></i><i></i></span>";
-  mmStartCountdown();
-  if(typeof Peer==="undefined"){
-    /* on laisse au deuxième CDN le temps de charger pendant la recherche */
-    var session=mmSession;
-    ensurePeerLib(function(){
-      if(session===mmSession&&!mmCancelled&&!mmFound&&!mmBotStarted)matchmakingStep();
-    },function(){
-      if(session===mmSession&&!mmCancelled&&!mmFound&&!mmBotStarted)
-        mmFallbackToBot("Mode en ligne indisponible pour le moment.","On lance un duel contre le Bot.");
-    });
-    return;
-  }
-  matchmakingStep();
-});
+var mmSession=0,mmBotStarted=false,mmGen=0,mmFailures=0,mmEverOpened=false;
+function mmAlive(gen){return gen===mmGen&&!mmCancelled&&!mmFound&&!mmBotStarted}
+function mmSetStatus(html){$("matchStatus").innerHTML=html}
+function mmDots(){return "<span class='waiting-dots'><i></i><i></i><i></i></span>"}
 function mmCleanup(){
   try{if(mmConn)mmConn.close()}catch(e){}
   try{if(mmPeer)mmPeer.destroy()}catch(e){}
@@ -3182,9 +3365,59 @@ function mmCleanup(){
 function mmStopCountdown(){
   if(mmTick){clearInterval(mmTick);mmTick=null}
 }
+function mmFallbackToBot(status,label){
+  var session=mmSession;
+  mmGen++;mmStopCountdown();mmCleanup();
+  $("mmCountBox").style.display="";
+  $("matchStatus").textContent=status;
+  $("mmCount").textContent="Bot";
+  $("mmCountLbl").textContent=label;
+  $("mmBarFill").style.transform="scaleX(0)";
+  setTimeout(function(){
+    if(session===mmSession&&!mmCancelled&&!mmFound)startBotDuel();
+  },900);
+}
+$("modeMatch").addEventListener("click",function(){
+  SFX.pop();vibe(25);
+  store.set("name",$("myName").value.trim());
+  mmSession++;mmGen++;
+  mmCancelled=false;mmFound=false;mmPending=false;mmExtensions=0;mmBotStarted=false;
+  mmFailures=0;mmEverOpened=false;
+  show("scr-match");
+  $("matchErr").classList.remove("on");
+  $("mmCountBox").style.display="";
+  $("mmCount").textContent="25 s";
+  $("mmCountLbl").textContent="Si aucun joueur n'arrive, un duel contre le Bot commence tout seul.";
+  $("mmBarFill").style.transform="scaleX(1)";
+  if(isOffline()){
+    /* hors ligne : aucun vrai joueur possible, Bot direct sans attendre */
+    mmFallbackToBot(
+      "Sans connexion : pas de vrai joueur possible.",
+      "Duel contre le Bot, 100 % hors ligne. La manche décisive marche aussi."
+    );
+    return;
+  }
+  var session=mmSession;
+  var begin=function(){
+    if(session!==mmSession||mmCancelled||mmFound||mmBotStarted)return;
+    mmSetStatus("Recherche d'un vrai joueur"+mmDots());
+    mmStartCountdown();
+    mmScan(0);
+  };
+  if(typeof Peer==="undefined"){
+    mmSetStatus("Chargement du mode en ligne"+mmDots());
+    ensurePeerLib(begin,function(){
+      if(session===mmSession&&!mmCancelled&&!mmFound&&!mmBotStarted)
+        mmFallbackToBot("Mode en ligne indisponible pour le moment.","On lance un duel contre le Bot.");
+    });
+    return;
+  }
+  begin();
+});
 function mmStartCountdown(){
   mmStopCountdown();
   mmDeadline=Date.now()+MM_SEARCH_MS;
+  var lastSecs=-1;
   var tick=function(){
     if(mmCancelled||mmFound||mmBotStarted){mmStopCountdown();return}
     if(isOffline()){
@@ -3199,10 +3432,10 @@ function mmStartCountdown(){
       if(mmPending&&mmExtensions<2){
         /* un vrai joueur est en train de se connecter : on lui laisse
            quelques secondes de plus, il reste prioritaire sur le Bot */
-        mmExtensions++;mmDeadline=Date.now()+3000;
+        mmExtensions++;mmDeadline=Date.now()+4000;
         $("mmCount").textContent="…";
         $("mmCountLbl").textContent="Un joueur arrive, connexion en cours…";
-        $("mmBarFill").style.width="12%";
+        $("mmBarFill").style.transform="scaleX(.12)";
         return;
       }
       mmStopCountdown();
@@ -3210,22 +3443,25 @@ function mmStartCountdown(){
       return;
     }
     var secs=Math.ceil(left/1000);
-    if(mmStartCountdown._s!==secs){mmStartCountdown._s=secs;popClass($("mmCount"),"mm-pop",460)}
-    $("mmCount").textContent=secs+" s";
-    $("mmCountLbl").textContent="Si aucun joueur n'arrive, un duel contre le Bot commence tout seul.";
-    $("mmBarFill").style.width=Math.max(0,Math.min(100,left/MM_SEARCH_MS*100))+"%";
+    if(secs!==lastSecs){
+      lastSecs=secs;
+      $("mmCount").textContent=secs+" s";
+      popClass($("mmCount"),"mm-pop",460);
+    }
+    $("mmBarFill").style.transform="scaleX("+Math.max(0,Math.min(1,left/MM_SEARCH_MS))+")";
   };
   tick();
-  mmTick=setInterval(tick,120);
+  mmTick=setInterval(tick,200);
 }
 function mmMarkFound(){
   mmFound=true;mmPending=false;mmStopCountdown();burst();
   $("mmCountBox").style.display="none";
-  $("matchStatus").textContent="Vrai joueur trouvé !";
+  mmSetStatus("Vrai joueur trouvé ! Connexion au duel"+mmDots());
+  SFX.found();vibe([50,60,50]);
 }
 function startBotDuel(){
   if(mmCancelled||mmFound||mmBotStarted)return;
-  mmBotStarted=true;mmPending=false;
+  mmBotStarted=true;mmPending=false;mmGen++;
   mmStopCountdown();mmCleanup();
   destroyPeer();resetOnlineState();
   vsBot=true;isHost=true;connected=true;salonCode="";
@@ -3241,9 +3477,36 @@ function startBotDuel(){
   later(hostArm,1100);
 }
 $("btnCancelMatch").addEventListener("click",function(){
-  mmSession++;mmCancelled=true;mmStopCountdown();mmCleanup();SFX.click();vibe(20);show("scr-home");
+  mmSession++;mmGen++;mmCancelled=true;mmStopCountdown();mmCleanup();SFX.click();vibe(20);show("scr-home");
 });
-function matchmakingStep(){
+$("btnMatchBot").addEventListener("click",function(){
+  if(mmFound||mmBotStarted)return;
+  SFX.pop();vibe(25);
+  mmGen++;mmCancelled=false;mmPending=false;
+  mmStopCountdown();mmCleanup();
+  startBotDuel();
+});
+function matchmakingStep(){mmScan(0)}
+function mmRetrySlot(slot,gen){
+  if(!mmAlive(gen))return;
+  mmFailures++;
+  mmPending=false;
+  mmSetStatus(mmFailures>=4&&!mmEverOpened?
+    "Serveur de matchmaking injoignable pour le moment. On réessaie"+mmDots():
+    "Connexion au serveur de matchmaking"+mmDots());
+  setTimeout(function(){if(mmAlive(gen))mmScan(slot)},1000);
+}
+function mmNextSlot(slot,gen){
+  if(!mmAlive(gen))return;
+  mmPending=false;
+  if(slot+1<MM_SLOTS.length){mmScan(slot+1);return}
+  /* toutes les places sont occupées par des fantômes ou des joueurs
+     déjà en train de se connecter : petite pause, puis on rescane */
+  mmSetStatus("Recherche d'un vrai joueur"+mmDots());
+  setTimeout(function(){if(mmAlive(gen))mmScan(0)},1200);
+}
+/* 1) essayer de prendre une place d'attente */
+function mmScan(slot){
   if(mmCancelled||mmFound||mmBotStarted)return;
   if(isOffline()){
     mmFallbackToBot(
@@ -3252,93 +3515,134 @@ function matchmakingStep(){
     );
     return;
   }
+  var gen=++mmGen;
   mmPending=false;
-  if(++mmTries>40){startBotDuel();return}
   mmCleanup();
-  /* 1) essayer de prendre la place d'attente (lobby) */
-  var p=makePeer(LOBBY_ID);
+  mmSetStatus("Recherche d'un vrai joueur"+mmDots());
+  var p=makePeer(MM_SLOTS[slot]);
   mmPeer=p;
-  var settled=false,opened=false;
-  later(function(){
-    if(mmPeer===p&&!opened&&!settled&&!mmCancelled&&!mmFound&&!mmBotStarted)matchmakingStep();
+  var opened=false,settled=false;
+  setTimeout(function(){
+    if(mmAlive(gen)&&!opened&&!settled){settled=true;mmRetrySlot(slot,gen)}
   },6000);
   p.on("open",function(){
-    opened=true;
-    if(mmCancelled||mmFound||mmBotStarted){mmCleanup();return}
-    /* je suis le premier en attente : j'attends un adversaire */
-    $("matchStatus").innerHTML="En attente d'un vrai joueur<span class='waiting-dots'><i></i><i></i><i></i></span>";
+    opened=true;mmEverOpened=true;mmFailures=0;
+    if(!mmAlive(gen)){mmCleanup();return}
+    mmSetStatus("En attente d'un vrai joueur"+mmDots());
   });
   p.on("connection",function(c){
-    if(settled||mmFound){try{c.on("open",function(){c.send({t:"mm-busy"});setTimeout(function(){c.close()},300)})}catch(e){}return}
-    settled=true;mmPending=true;mmConn=c;
-    later(function(){
-      if(mmConn===c&&!c.open&&!mmFound){mmPending=false;settled=false;try{c.close()}catch(e){}}
-    },7000);
+    if(mmFound||(mmConn&&mmConn!==c)){
+      try{c.on("open",function(){c.send({t:"mm-busy"});setTimeout(function(){c.close()},300)})}catch(e){}
+      return;
+    }
+    mmConn=c;mmPending=true;
+    mmSetStatus("Un joueur arrive, connexion en cours"+mmDots());
+    setTimeout(function(){
+      if(mmConn===c&&!c.open&&!mmFound&&mmAlive(gen)){
+        try{c.close()}catch(e){}
+        mmConn=null;mmPending=false;
+        mmSetStatus("En attente d'un vrai joueur"+mmDots());
+      }
+    },6000);
     c.on("open",function(){
-      if(mmCancelled||mmBotStarted){mmCleanup();return}
-      mmMarkFound();
-      var code=randomCode();
-      c.send({t:"mm-go",code:code});
-      SFX.found();vibe([50,60,50]);
-      later(function(){mmCleanup();if(!mmCancelled)createSalon(code,true)},350);
+      if(!mmAlive(gen))return;
+      mmHostFound(c);
     });
-    c.on("close",function(){if(!mmFound){mmPending=false;settled=false}});
+    c.on("data",function(m){
+      /* l'autre a bien reçu le code : on peut libérer la place */
+      if(m&&m.t==="mm-ack")mmCleanup();
+    });
+    c.on("close",function(){
+      if(!mmFound&&mmConn===c){mmConn=null;mmPending=false}
+    });
+  });
+  p.on("disconnected",function(){
+    if(!mmAlive(gen))return;
+    try{p.reconnect()}catch(e){}
+    setTimeout(function(){
+      if(mmAlive(gen)&&(p.disconnected||p.destroyed))mmScan(slot);
+    },4000);
   });
   p.on("error",function(err){
-    if(mmCancelled||mmFound||settled)return;
+    if(!mmAlive(gen)||settled)return;
+    settled=true;
     if(err&&err.type==="unavailable-id"){
-      /* quelqu'un attend déjà : je le rejoins */
-      matchmakingJoin();
-    }else{
-      later(matchmakingStep,900);
+      /* quelqu'un attend déjà sur cette place : on le rejoint */
+      mmJoinSlot(slot);
+    }else if(!opened){
+      mmRetrySlot(slot,gen);
     }
   });
 }
-function matchmakingJoin(){
+/* 2) rejoindre le joueur qui attend sur cette place */
+function mmJoinSlot(slot){
   if(mmCancelled||mmFound||mmBotStarted)return;
-  if(isOffline()){
-    mmFallbackToBot(
-      "Sans connexion : pas de vrai joueur possible.",
-      "Duel contre le Bot, 100 % hors ligne. La manche décisive marche aussi."
-    );
-    return;
-  }
+  var gen=++mmGen;
   mmCleanup();
+  mmSetStatus("Un joueur attend, connexion en cours"+mmDots());
   var p=makePeer();
-  mmPeer=p;var got=false,opened=false;
-  later(function(){
-    if(mmPeer===p&&!opened&&!got&&!mmCancelled&&!mmFound&&!mmBotStarted){mmPending=false;matchmakingStep()}
+  mmPeer=p;
+  var opened=false,got=false;
+  var giveUp=function(next){
+    if(got||!mmAlive(gen))return;
+    got=true;mmPending=false;
+    next();
+  };
+  setTimeout(function(){
+    if(!opened)giveUp(function(){mmRetrySlot(slot,gen)});
   },6000);
   p.on("open",function(){
-    opened=true;
-    if(mmCancelled||mmFound||mmBotStarted){mmCleanup();return}
-    /* un vrai joueur attend dans le lobby : connexion en cours,
-       prioritaire sur le Bot tant qu'elle peut aboutir */
+    opened=true;mmEverOpened=true;mmFailures=0;
+    if(!mmAlive(gen)){mmCleanup();return}
     mmPending=true;
-    var c=p.connect(LOBBY_ID,{reliable:true});
+    var c=p.connect(MM_SLOTS[slot],{reliable:true});
     mmConn=c;
-    later(function(){
-      if(mmConn===c&&!got&&!mmCancelled&&!mmFound&&!mmBotStarted){mmPending=false;matchmakingStep()}
-    },7000);
+    /* pas de réponse : place fantôme (onglet abandonné) ou joueur
+       parti entre-temps. On passe à la place suivante au lieu de
+       boucler sur le fantôme jusqu'à la fin de la recherche. */
+    setTimeout(function(){
+      giveUp(function(){mmNextSlot(slot,gen)});
+    },4500);
     c.on("data",function(m){
-      if(!m||mmBotStarted)return;
+      if(!m||got||!mmAlive(gen))return;
       if(m.t==="mm-go"&&m.code){
-        got=true;mmMarkFound();
-        SFX.found();vibe([50,60,50]);
-        later(function(){mmCleanup();if(!mmCancelled)joinSalon(m.code,0,true)},250);
+        got=true;
+        try{c.send({t:"mm-ack"})}catch(e){}
+        mmGuestFound(m.code);
       }else if(m.t==="mm-busy"){
-        got=true;mmPending=false;later(matchmakingStep,700+Math.random()*600);
+        got=true;mmPending=false;
+        mmSetStatus("Ce joueur vient de trouver un adversaire, on continue de chercher"+mmDots());
+        setTimeout(function(){if(mmAlive(gen))mmScan(0)},700);
       }
     });
-    c.on("error",function(){if(!got){mmPending=false;later(matchmakingStep,800)}});
-    c.on("close",function(){if(!got&&!mmCancelled){mmPending=false;later(matchmakingStep,800)}});
+    c.on("error",function(){giveUp(function(){mmNextSlot(slot,gen)})});
+    c.on("close",function(){giveUp(function(){mmNextSlot(slot,gen)})});
   });
   p.on("error",function(err){
-    if(mmCancelled||mmFound||got)return;
-    mmPending=false;
-    /* le lobby s'est libéré entre-temps : on retente de le prendre */
-    later(matchmakingStep,700+Math.random()*500);
+    if(got||!mmAlive(gen))return;
+    if(err&&err.type==="peer-unavailable"){
+      /* la place s'est libérée entre-temps : on essaie de la prendre */
+      giveUp(function(){setTimeout(function(){if(mmAlive(gen))mmScan(slot)},500)});
+    }else if(!opened){
+      giveUp(function(){mmRetrySlot(slot,gen)});
+    }
   });
+}
+/* hôte : salon créé tout de suite, code envoyé ensuite, place
+   d'attente gardée jusqu'à l'accusé de réception (ou 3 s) */
+function mmHostFound(c){
+  mmMarkFound();
+  var code=randomCode();
+  createSalon(code,true);
+  try{c.send({t:"mm-go",code:code})}catch(e){}
+  setTimeout(function(){mmCleanup()},3000);
+}
+function mmGuestFound(code){
+  mmMarkFound();
+  setTimeout(function(){
+    mmCleanup();
+    if(!mmCancelled)joinSalon(code,0,true);
+  },250);
 }
 
 /* ================================================================
@@ -3370,6 +3674,7 @@ $("btnStartLocal").addEventListener("click",function(){
   $("lbName").textContent=local.names[0];
   $("ltName").textContent=local.names[1];
   $("localGame").classList.add("on");
+  document.body.classList.add("in-game");
   $("localGame").setAttribute("aria-hidden","false");
   document.body.style.overflow="hidden";
   $("localRps").hidden=true;local.rpsChoices=[null,null];local.rpsRevealing=false;
