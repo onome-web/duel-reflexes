@@ -1006,12 +1006,120 @@ input.code-in{background:var(--paper);box-shadow:inset 3px 3px 0 rgba(36,29,58,.
   .mm-count{max-width:560px}
 }
 
+/* ---------- manche DANS la case, case remontée ----------
+   La pastille « Manche n° » et son sous-titre vivent en haut à
+   l'intérieur de la grande case (tape ou pierre-feuille-ciseaux) :
+   la case démarre donc juste sous les scores, et tout tient sans
+   scroll, bouton Prêt visible, même sur un écran PC peu haut. */
+.duel-case{flex:1;min-height:0;position:relative;display:flex;margin-top:12px}
+.duel-case>.tap-zone,.duel-case>.rps-zone{flex:1;min-width:0}
+.round-head{
+  position:absolute;top:14px;left:12px;right:12px;z-index:3;
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  pointer-events:none;
+}
+.round-head .round-label{
+  margin:0;font-size:clamp(30px,8vw,42px);padding:6px 26px 8px;max-width:100%;
+}
+.round-head .round-label.decisive{font-size:clamp(26px,7vw,38px)}
+.round-head .round-sub{margin:0;font-size:14px;padding:3px 16px 4px;max-width:100%}
+.duel-case .tap-zone,.duel-case .rps-zone{padding-top:118px}
+.duel-actions{margin-top:12px}
+
+@media(min-width:760px){
+  .score-card{padding:12px 16px}
+  .score-card .sc{width:74px;height:74px;font-size:44px;margin-top:7px}
+  .scoreboard .vs{width:72px;height:72px;font-size:27px}
+  .duel-case{margin-top:14px}
+  .round-head{top:16px}
+  .round-head .round-label{font-size:44px;padding:7px 34px 9px}
+  .round-head .round-label.decisive{font-size:40px}
+  .duel-case .tap-zone,.duel-case .rps-zone{padding-top:124px}
+  .tap-zone .tz-ico{width:118px;height:118px}
+  .tap-zone .tz-big{font-size:clamp(56px,6vw,82px)}
+  #btnNextRound,#btnRematch{min-height:68px}
+  .rps-hand{width:124px;height:124px}
+  .rps-choice{min-height:106px}
+}
+/* 2 joueurs PC : la pastille manche descend dans le haut des cases,
+   et le contenu de chaque case remonte (moins de vide au-dessus) */
+@media(min-width:760px) and (hover:hover) and (pointer:fine){
+  .half{padding-top:clamp(72px,10vh,92px);padding-bottom:clamp(68px,10vh,92px)}
+  .lrps-half{padding-top:clamp(72px,10vh,92px);padding-bottom:clamp(72px,10vh,96px)}
+  .center-band .cb-mid{top:clamp(28px,3.6vh,42px)}
+}
+
+/* écrans peu hauts (PC ~610 px de haut, petits téléphones) :
+   tout se compacte pour que scores + case + Prêt + Quitter tiennent */
+@media(max-height:760px){
+  #scr-duel.on{
+    padding-top:max(env(safe-area-inset-top,0px),8px);
+    padding-bottom:max(var(--safe-b),8px);
+  }
+  .scoreboard{margin-top:0;gap:10px}
+  .score-card{padding:8px 10px 9px}
+  .score-card .nm{font-size:14px;padding:2px 14px 3px}
+  .score-card .sc{width:52px;height:52px;font-size:31px;margin:6px auto 1px}
+  .pips{margin-top:4px}
+  .pips i{width:11px;height:11px}
+  .scoreboard .vs{width:52px;height:52px;font-size:20px}
+  .duel-case{margin-top:10px}
+  .round-head{top:10px;gap:5px}
+  .round-head .round-label{font-size:30px;padding:5px 24px 6px}
+  .round-head .round-label.decisive{font-size:26px}
+  .round-head .round-sub{font-size:13px;padding:2px 14px 3px}
+  .duel-case .tap-zone,.duel-case .rps-zone{padding-top:88px;padding-bottom:14px}
+  .tap-zone{gap:8px}
+  .tap-zone .tz-ico{width:62px;height:62px}
+  .tap-zone .tz-big{font-size:42px}
+  .tap-zone .tz-sub{font-size:16px;padding:6px 18px 7px}
+  .duel-actions{margin-top:10px;gap:7px}
+  #btnNextRound,#btnRematch{min-height:58px;font-size:20px;padding:10px 18px}
+  #rematchStatus:not(:empty){padding:6px 16px;font-size:14px}
+  .quit-row{margin-top:4px}
+  .quit-btn,.fs-pill{min-height:44px;padding-top:6px;padding-bottom:6px}
+  .rps-zone{gap:7px}
+  .rps-sub{font-size:15px;padding:6px 16px 7px}
+  .rps-hand{width:76px;height:76px}
+  .rps-vs .vs{width:44px;height:44px;font-size:16px}
+  .rps-count{font-size:24px}
+  .rps-choice{min-height:76px;font-size:15px}
+  .rps-choice svg{width:40px;height:40px}
+  .rps-masked{min-height:64px}
+}
+@media(min-width:760px) and (hover:hover) and (pointer:fine) and (max-height:760px){
+  .half{padding-top:68px;padding-bottom:62px;gap:6px}
+  .half .h-name{font-size:20px;padding:6px 22px 7px}
+  .h-key-wrap{gap:12px}
+  .h-key{width:104px;height:104px;font-size:64px;border-radius:28px}
+  .half .h-score{width:66px;height:66px;font-size:40px}
+  .half .h-msg{font-size:40px}
+  .half .h-sub{font-size:15px;padding:5px 16px 6px}
+  .center-band .cb-mid{top:24px;font-size:22px;padding:8px 24px 9px}
+  #localGame>.center-band button,.lrps-center button{bottom:18px;min-height:48px}
+  .lrps-half{padding-top:68px;padding-bottom:62px;gap:6px}
+  .lrps-half .rps-hand{width:82px;height:82px}
+  .lrps-half .rps-choice{min-height:82px}
+  .lrps-line .lrps-score{width:48px;height:48px}
+}
+/* très peu de hauteur (téléphone en paysage) : encore plus compact */
+@media(max-height:560px){
+  .score-card .sc{width:44px;height:44px;font-size:27px}
+  .pips{display:none}
+  .round-head .round-label{font-size:26px}
+  .duel-case .tap-zone,.duel-case .rps-zone{padding-top:78px}
+  .tap-zone .tz-ico{width:52px;height:52px}
+  .tap-zone .tz-big{font-size:34px}
+  #btnNextRound,#btnRematch{min-height:52px}
+}
+
 </style>
 <style data-fix-scroll-iphone>
 [data-generated-space-root]{position:static !important;overflow:visible !important;inset:auto !important;min-height:100dvh;}
 html,body{overflow-x:hidden;}
 body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
 </style>
+
 </head>
 <body>
 <div id="shapes" aria-hidden="true"></div>
@@ -1162,9 +1270,12 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
           <div class="pips" id="duelOppPips"></div>
         </div>
       </div>
-      <div class="round-label" id="roundLabel">Manche 1</div>
-      <div class="round-sub" id="roundSub">Premier à 5 points</div>
-      <button class="tap-zone wait" id="tapZone" aria-label="Zone de tape">
+      <div class="duel-case">
+        <div class="round-head">
+          <div class="round-label" id="roundLabel">Manche 1</div>
+          <div class="round-sub" id="roundSub">Premier à 5 points</div>
+        </div>
+        <button class="tap-zone wait" id="tapZone" aria-label="Zone de tape">
         <span class="tz-ico" id="tzIco"></span>
         <span class="tz-big" id="tzBig">Prépare-toi</span>
         <span class="tz-sub" id="tzSub">Attends le vert, puis tape ici le plus vite possible.</span>
@@ -1189,6 +1300,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
           <button type="button" class="rps-choice" data-choice="pierre" style="background:var(--violet)"><span data-ic="pierre"></span>Pierre</button>
           <button type="button" class="rps-choice" data-choice="feuille" style="background:var(--green)"><span data-ic="feuille"></span>Feuille</button>
           <button type="button" class="rps-choice" data-choice="ciseaux" style="background:var(--pink)"><span data-ic="ciseaux"></span>Ciseaux</button>
+        </div>
         </div>
       </div>
       <div class="duel-actions hidden" id="duelActions">
