@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <title>Duel Réflexes</title>
-<meta name="description" content="Duel de réflexes en ligne avec code, matchmaking, ou 2 joueurs sur le même écran. Quand ça passe au vert, tape le plus vite. Premier à 5.">
+<meta name="description" content="Duel de réflexes en ligne avec code, matchmaking avec Bot hors ligne, ou 2 joueurs sur le même écran. Quand ça passe au vert, tape le plus vite. Premier à 5.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
@@ -227,6 +227,23 @@ input.code-in{text-transform:uppercase;letter-spacing:.35em;text-align:center;fo
   background:var(--yellow);border:3px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink);
   padding:16px;text-align:center;font-weight:900;font-size:18px;margin-top:16px;
   animation:tilein .6s cubic-bezier(.2,1.4,.4,1) both;
+}
+.offline-banner{
+  display:none;align-items:center;gap:14px;text-align:left;
+  background:linear-gradient(150deg,#fff3c4,var(--yellow));
+  border:3px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 var(--ink);
+  padding:15px 18px;margin-top:16px;font-weight:800;font-size:15.5px;line-height:1.4;
+}
+.offline-banner.on{display:flex;animation:tilein .6s cubic-bezier(.2,1.4,.4,1) both}
+.offline-banner .ob-ico{
+  flex:none;width:52px;height:52px;background:var(--paper);border:3px solid var(--ink);
+  border-radius:50%;box-shadow:3px 3px 0 var(--ink);
+  display:flex;align-items:center;justify-content:center;
+}
+.offline-banner .ob-ico svg{width:32px;height:32px}
+.offline-banner strong{
+  display:block;font-family:"Bricolage Grotesque","Archivo",sans-serif;
+  font-size:20px;line-height:1.1;margin-bottom:2px;
 }
 
 /* salon */
@@ -1538,6 +1555,11 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
 
     <div class="invite-banner" id="inviteBanner" style="display:none"></div>
 
+    <div class="offline-banner" id="offlineBanner" role="status">
+      <span class="ob-ico" data-ic="wifiOff"></span>
+      <span><strong>Sans connexion</strong>Le Bot en matchmaking et le 2 joueurs même écran marchent hors ligne. Le salon en ligne, le vrai joueur et le classement attendront le retour d'Internet.</span>
+    </div>
+
     <div class="card name-card" style="--d:.15s">
       <label class="lbl" for="myName">Ton prénom</label>
       <input class="txt" id="myName" type="text" maxlength="14" placeholder="Ex : Léo" autocomplete="off" enterkeyhint="done">
@@ -1807,6 +1829,7 @@ var IC={
  again:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M40 24a16 16 0 1 1-4.7-11.3" stroke="#241d3a" stroke-width="4.5" stroke-linecap="round"/><path d="M41 4v10H31" stroke="#241d3a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  sound:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M8 19v10h8l13 11V8L16 19H8z" fill="#7bdff2" stroke="#241d3a" stroke-width="3" stroke-linejoin="round"/><path d="M35 16c3.5 4.5 3.5 11.5 0 16M40 11c6 7.5 6 18.5 0 26" stroke="#241d3a" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>',
  vibe:'<svg class="ic" viewBox="0 0 48 48" fill="none"><rect x="17" y="7" width="14" height="34" rx="4" fill="#cdb4ff" stroke="#241d3a" stroke-width="3"/><path d="M9 15v18M39 15v18M4 20v8M44 20v8" stroke="#241d3a" stroke-width="3.5" stroke-linecap="round"/></svg>',
+ wifiOff:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M7 18c10-8 24-8 34 0M13 26c7-5.5 15-5.5 22 0M19 33.5c3.2-2.4 6.8-2.4 10 0" stroke="#241d3a" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="40" r="3.4" fill="#ff6b6b" stroke="#241d3a" stroke-width="2.5"/><path d="M8 7l32 34" stroke="#ff6b6b" stroke-width="5" stroke-linecap="round"/></svg>',
  hand:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M16 44V22a4 4 0 0 1 8 0V12a4 4 0 0 1 8 0v10a4 4 0 0 1 8 0v12c0 8-6 12-13 12S14 40 11 33l-3.5-8A4 4 0 0 1 15 21l1 3" fill="#fffdf7" stroke="#241d3a" stroke-width="3" stroke-linejoin="round"/></svg>',
  wait:'<svg class="ic" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="26" r="17" fill="#fffdf7" stroke="#241d3a" stroke-width="3"/><path d="M24 16v10l7 5M18 4h12" stroke="#241d3a" stroke-width="3.5" stroke-linecap="round"/></svg>',
  check:'<svg class="ic" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="19" fill="#95e6a3" stroke="#241d3a" stroke-width="3"/><path d="M15 25l6 6 12-13" stroke="#241d3a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -1850,6 +1873,20 @@ var store={
 var settings=store.get("settings",{sound:true,vibe:true});
 try{localStorage.removeItem("duel-reflexes:leaderboard")}catch(e){}
 
+/* ---------- hors ligne ----------
+   Après une première visite en ligne, sw.js garde la page en cache :
+   accueil, Bot, 2 joueurs même écran et décisive marchent sans réseau.
+   Seuls le salon, le vrai joueur et le classement ont besoin d'Internet,
+   et ils le disent clairement au lieu de casser. */
+function isOffline(){return navigator.onLine===false}
+var OFFLINE_ONLINE_MSG="Sans connexion : le salon en ligne a besoin d'Internet. En attendant, le Bot en matchmaking et le 2 joueurs même écran marchent hors ligne.";
+var pendingInviteCode="",inviteJoined=false;
+function updateOfflineBanner(){
+  var banner=$("offlineBanner");
+  if(banner)banner.classList.toggle("on",isOffline());
+}
+updateOfflineBanner();
+
 /* ---------- classement de tous les joueurs (en ligne) ----------
    Backend gratuit sans compte : MantleDB (HTTPS + CORS, utilisable
    depuis GitHub Pages). L'espace est public par nature (aucun compte,
@@ -1861,6 +1898,24 @@ var LB_BASE="https://mantledb.sh/v2/"+LB_NS;
 var LB_LIST="https://mantledb.sh/v2/list/"+LB_NS;
 var globalBoard=[]; /* meilleurs temps validés, un par prénom, triés */
 var boardLoaded=false,boardLoading=false;
+var boardOffline=false,boardLoadFailed=false;
+var pendingBoardEntries=[]; /* temps faits hors ligne, envoyés au retour du réseau */
+var offlineBoardToastShown=false;
+function queueBoardEntry(entry){
+  var key=entry.name.toLowerCase()+"|"+entry.mode,found=false;
+  pendingBoardEntries=pendingBoardEntries.map(function(e){
+    if(e.name.toLowerCase()+"|"+e.mode!==key)return e;
+    found=true;
+    return entry.ms<e.ms?entry:e;
+  });
+  if(!found)pendingBoardEntries.push(entry);
+}
+function flushPendingBoard(){
+  if(isOffline()||!pendingBoardEntries.length)return;
+  var entries=pendingBoardEntries;
+  pendingBoardEntries=[];
+  entries.forEach(function(e){recordTime(e.name,e.ms,e.mode)});
+}
 var GENERIC_NAMES={"joueur":1,"joueur 1":1,"joueur 2":1,"player":1,"test":1,"admin":1,"anonyme":1,"anonymous":1};
 function validBoardName(name){
   var n=String(name||"").trim().replace(/\s+/g," ").slice(0,14);
@@ -1904,6 +1959,15 @@ function boardFetch(url,opts){
 function setBoardStatus(txt){var el=$("lbStatus");if(el)el.textContent=txt}
 function loadGlobalBoard(){
   if(boardLoading)return;
+  if(isOffline()){
+    boardOffline=true;boardLoadFailed=false;
+    renderLeaderboard();
+    setBoardStatus(globalBoard.length?
+      "Sans connexion : classement commun indisponible. Les temps déjà affichés peuvent ne pas être à jour.":
+      "Sans connexion : le classement commun est indisponible. Il reviendra dès le retour d'Internet ; le Bot et le 2 joueurs même écran marchent hors ligne.");
+    return;
+  }
+  boardOffline=false;boardLoadFailed=false;
   boardLoading=true;
   if(!boardLoaded)setBoardStatus("Chargement du classement commun…");
   boardFetch(LB_LIST).then(function(data){
@@ -1918,15 +1982,18 @@ function loadGlobalBoard(){
   }).then(function(entries){
     entries=entries.filter(Boolean).sort(function(a,b){return a.ms-b.ms});
     globalBoard=dedupeBoard(entries);
-    boardLoaded=true;
+    boardLoaded=true;boardOffline=false;boardLoadFailed=false;
     renderLeaderboard();
     setBoardStatus(globalBoard.length?
       "Classement commun à jour : "+globalBoard.length+" joueur"+(globalBoard.length>1?"s":"")+" affiché"+(globalBoard.length>1?"s":"")+".":
       "Personne au classement pour le moment. À toi le premier temps !");
     pruneBoard(entries);
   }).catch(function(){
-    if(!boardLoaded)renderLeaderboard();
-    setBoardStatus("Classement commun injoignable pour le moment. Vérifie ta connexion, puis appuie sur Actualiser.");
+    boardOffline=isOffline();boardLoadFailed=!boardOffline;
+    renderLeaderboard();
+    setBoardStatus(boardOffline?
+      "Sans connexion : le classement commun est indisponible. Il reviendra dès le retour d'Internet ; le Bot et le 2 joueurs même écran marchent hors ligne.":
+      "Classement commun injoignable pour le moment. Vérifie ta connexion, puis appuie sur Actualiser.");
   }).then(function(){boardLoading=false},function(){boardLoading=false});
 }
 function pruneBoard(entries){
@@ -1956,6 +2023,18 @@ function recordTime(name,ms,mode){
     if(existing&&existing.ms<=entry.ms)return; /* seul un meilleur temps part */
     if(!existing&&globalBoard.length>=20&&entry.ms>=globalBoard[19].ms)return;
   }
+  if(isOffline()){
+    /* pas d'envoi possible : on garde le temps dans la page et il
+       partira tout seul dès le retour de la connexion */
+    queueBoardEntry(entry);
+    boardOffline=true;renderLeaderboard();
+    setBoardStatus("Sans connexion : ton temps est gardé sur cette page et partira au classement commun dès le retour d'Internet. Garde cette page ouverte.");
+    if(!offlineBoardToastShown){
+      offlineBoardToastShown=true;
+      toast("Sans connexion : temps gardé pour le classement");
+    }
+    return;
+  }
   globalBoard=dedupeBoard(globalBoard.concat([entry]));
   renderLeaderboard();
   var id=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
@@ -1966,15 +2045,20 @@ function recordTime(name,ms,mode){
   }).then(function(){
     loadGlobalBoard();
   }).catch(function(){
-    setBoardStatus("Ton temps n'a pas pu être envoyé au classement commun. Il repartira à ton prochain meilleur temps.");
-    boardLoaded=false;loadGlobalBoard();
+    queueBoardEntry(entry);
+    boardOffline=isOffline();boardLoadFailed=!boardOffline;
+    setBoardStatus(boardOffline?
+      "Sans connexion : ton temps est gardé sur cette page et partira au classement commun dès le retour d'Internet. Garde cette page ouverte.":
+      "Ton temps n'a pas pu être envoyé au classement commun. Il repartira dès que la connexion reviendra, si tu gardes cette page ouverte.");
   });
 }
 function renderLeaderboard(){
   var ul=$("lbList"),medals=["#ffd166","#e8e8f2","#ffb26b"];
   if(!globalBoard.length){
-    ul.innerHTML='<li class="lb-empty">'+(boardLoaded?
-      "Pas encore de temps au classement commun. Joue un duel avec ton prénom et tu seras le premier !":
+    ul.innerHTML='<li class="lb-empty">'+(
+      boardOffline?"Classement commun indisponible sans connexion. Le Bot et le 2 joueurs même écran marchent hors ligne.":
+      boardLoadFailed?"Classement commun injoignable pour le moment. Vérifie ta connexion, puis appuie sur Actualiser.":
+      boardLoaded?"Pas encore de temps au classement commun. Joue un duel avec ton prénom et tu seras le premier !":
       "Chargement des meilleurs temps de tous les joueurs…")+"</li>";
     return;
   }
@@ -1988,7 +2072,9 @@ function renderLeaderboard(){
   });
 }
 $("lbRefresh").addEventListener("click",function(){
-  SFX.click();vibe(20);boardLoaded=false;loadGlobalBoard();
+  SFX.click();vibe(20);
+  if(isOffline()){loadGlobalBoard();return}
+  boardLoaded=false;loadGlobalBoard();flushPendingBoard();
 });
 renderLeaderboard();
 loadGlobalBoard();
@@ -2143,6 +2229,7 @@ function clearTimers(){timers.forEach(clearTimeout);timers=[]}
 
 function peerReady(){
   if(typeof Peer!=="undefined")return true;
+  if(isOffline())return false; /* pas la peine de charger un CDN sans réseau */
   /* secours : deuxième CDN */
   if(!peerReady.tried){
     peerReady.tried=true;
@@ -2173,13 +2260,27 @@ function resetOnlineState(){
   armSeq++;awaitingNext=false;nextMe=false;nextOpp=false;pendingNextOppFor=0;
   clockOffset=0;bestRtt=Infinity;pingCount=0;
 }
-function onlineError(el,msg){
+function onlineError(el,msg,quiet){
   var e=$(el);e.textContent=msg;e.classList.remove("on");void e.offsetWidth;e.classList.add("on");
-  SFX.falseStart();vibe([60,40,60]);
+  if(!quiet){SFX.falseStart();vibe([60,40,60])}
+}
+function offlineSalonBlocked(fromMatchmaking){
+  if(!isOffline())return false;
+  if(fromMatchmaking){
+    /* la connexion vient de tomber pendant le matchmaking : Bot direct */
+    mmFound=false;mmPending=false;mmStopCountdown();mmCleanup();
+    toast("Sans connexion : duel contre le Bot");
+    startBotDuel();
+  }else{
+    show("scr-online");
+    onlineError("onlineErr",OFFLINE_ONLINE_MSG);
+  }
+  return true;
 }
 
 /* ----- création / jonction de salon ----- */
 function createSalon(code,fromMatchmaking){
+  if(offlineSalonBlocked(fromMatchmaking))return;
   if(!peerReady()){onlineError("onlineErr","Le mode en ligne n'a pas pu se charger. Vérifie ta connexion, ou joue en 2 joueurs même écran.");return}
   destroyPeer();resetOnlineState();
   isHost=true;salonCode=code||randomCode();
@@ -2195,15 +2296,17 @@ function createSalon(code,fromMatchmaking){
     conn=c;setupConn();
   });
   peer.on("error",function(err){
+    if(offlineSalonBlocked(fromMatchmaking))return;
     if(err&&err.type==="unavailable-id"&&!fromMatchmaking){createSalon(randomCode(),false);return}
     if(err&&err.type==="unavailable-id"&&fromMatchmaking){later(function(){createSalon(code,true)},800);return}
-    onlineError("salonErr","Petit souci de connexion ("+(err&&err.type||"réseau")+"). Réessaie.");
+    onlineError("salonErr",isOffline()?OFFLINE_ONLINE_MSG:"Petit souci de connexion ("+(err&&err.type||"réseau")+"). Réessaie.");
   });
 }
 var joinSeq=0;
-function joinSalon(code,attempt){
+function joinSalon(code,attempt,fromMatchmaking){
   attempt=attempt||0;
   var mySeq=++joinSeq;
+  if(offlineSalonBlocked(fromMatchmaking))return;
   if(attempt>0){try{if(peer)peer.destroy()}catch(e){}}
   if(!peerReady()){onlineError("onlineErr","Le mode en ligne n'a pas pu se charger. Vérifie ta connexion, ou joue en 2 joueurs même écran.");return}
   if(attempt===0){destroyPeer();resetOnlineState();isHost=false;salonCode=code;show("scr-salon");renderSalon()}
@@ -2212,17 +2315,19 @@ function joinSalon(code,attempt){
   peer.on("open",function(){
     conn=peer.connect(PREFIX+code.toLowerCase(),{reliable:true});
     setupConn();
-    conn.on("error",function(){if(mySeq===joinSeq)joinFailed(code,attempt)});
+    conn.on("error",function(){if(mySeq===joinSeq)joinFailed(code,attempt,fromMatchmaking)});
   });
   peer.on("error",function(err){
     if(mySeq!==joinSeq)return;
-    if(err&&err.type==="peer-unavailable"){joinFailed(code,attempt);return}
-    if(attempt<5){later(function(){joinSalon(code,attempt+1)},800);return}
-    onlineError("salonErr","Connexion impossible pour le moment. Réessaie dans quelques secondes.");
+    if(offlineSalonBlocked(fromMatchmaking))return;
+    if(err&&err.type==="peer-unavailable"){joinFailed(code,attempt,fromMatchmaking);return}
+    if(attempt<5){later(function(){joinSalon(code,attempt+1,fromMatchmaking)},800);return}
+    onlineError("salonErr",isOffline()?OFFLINE_ONLINE_MSG:"Connexion impossible pour le moment. Réessaie dans quelques secondes.");
   });
 }
-function joinFailed(code,attempt){
-  if(attempt<6){later(function(){try{if(peer)peer.destroy()}catch(e){}joinSalon(code,attempt+1)},900);return}
+function joinFailed(code,attempt,fromMatchmaking){
+  if(offlineSalonBlocked(fromMatchmaking))return;
+  if(attempt<6){later(function(){try{if(peer)peer.destroy()}catch(e){}joinSalon(code,attempt+1,fromMatchmaking)},900);return}
   onlineError("salonErr","Salon introuvable. Vérifie le code, et que ton pote a bien le salon ouvert.");
   $("salonStatus").textContent="Salon introuvable.";
 }
@@ -2888,13 +2993,18 @@ onMessage=function(m){
 })();
 
 /* ----- boutons en ligne ----- */
-$("modeOnline").addEventListener("click",function(){SFX.pop();vibe(25);show("scr-online")});
+$("modeOnline").addEventListener("click",function(){
+  SFX.pop();vibe(25);show("scr-online");
+  if(isOffline())onlineError("onlineErr",OFFLINE_ONLINE_MSG,true);
+  else $("onlineErr").classList.remove("on");
+});
 $("btnCreate").addEventListener("click",function(){SFX.pop();vibe(30);store.set("name",$("myName").value.trim());createSalon(randomCode(),false)});
 $("btnJoin").addEventListener("click",function(){
+  if(isOffline()){onlineError("onlineErr",OFFLINE_ONLINE_MSG);return}
   var code=$("joinCode").value.trim().toUpperCase();
   if(code.length<4){onlineError("onlineErr","Entre le code du salon (5 lettres ou chiffres).");return}
   SFX.pop();vibe(30);store.set("name",$("myName").value.trim());
-  joinSalon(code,0);
+  joinSalon(code,0,false);
 });
 $("joinCode").addEventListener("keydown",function(e){if(e.key==="Enter")$("btnJoin").click()});
 
@@ -2908,21 +3018,39 @@ $("joinCode").addEventListener("keydown",function(e){if(e.key==="Enter")$("btnJo
 var MM_SEARCH_MS=10000;
 var mmCancelled=false,mmPeer=null,mmConn=null,mmTries=0;
 var mmFound=false,mmPending=false,mmDeadline=0,mmTick=null,mmExtensions=0;
+var mmSession=0,mmBotStarted=false;
+function mmFallbackToBot(status,label){
+  var session=mmSession;
+  mmStopCountdown();mmCleanup();
+  $("mmCountBox").style.display="";
+  $("matchStatus").textContent=status;
+  $("mmCount").textContent="Bot";
+  $("mmCountLbl").textContent=label;
+  $("mmBarFill").style.width="0%";
+  later(function(){
+    if(session===mmSession&&!mmCancelled&&!mmFound)startBotDuel();
+  },900);
+}
 $("modeMatch").addEventListener("click",function(){
   SFX.pop();vibe(25);
   store.set("name",$("myName").value.trim());
-  mmCancelled=false;mmTries=0;mmFound=false;mmPending=false;mmExtensions=0;
+  mmSession++;
+  mmCancelled=false;mmTries=0;mmFound=false;mmPending=false;mmExtensions=0;mmBotStarted=false;
   show("scr-match");
   $("matchErr").classList.remove("on");
   $("mmCountBox").style.display="";
+  if(isOffline()){
+    /* hors ligne : aucun vrai joueur possible, Bot direct sans attendre */
+    mmFallbackToBot(
+      "Sans connexion : pas de vrai joueur possible.",
+      "Duel contre le Bot, 100 % hors ligne. La manche décisive marche aussi."
+    );
+    return;
+  }
   $("matchStatus").innerHTML="Recherche d'un vrai joueur<span class='waiting-dots'><i></i><i></i><i></i></span>";
   if(!peerReady()){
     /* en ligne impossible à charger : pas d'attente inutile, Bot direct */
-    $("matchStatus").textContent="Mode en ligne indisponible pour le moment.";
-    $("mmCount").textContent="Bot";
-    $("mmCountLbl").textContent="On lance un duel contre le Bot.";
-    $("mmBarFill").style.width="0%";
-    later(function(){if(!mmCancelled)startBotDuel()},900);
+    mmFallbackToBot("Mode en ligne indisponible pour le moment.","On lance un duel contre le Bot.");
     return;
   }
   mmStartCountdown();
@@ -2940,7 +3068,14 @@ function mmStartCountdown(){
   mmStopCountdown();
   mmDeadline=Date.now()+MM_SEARCH_MS;
   var tick=function(){
-    if(mmCancelled||mmFound){mmStopCountdown();return}
+    if(mmCancelled||mmFound||mmBotStarted){mmStopCountdown();return}
+    if(isOffline()){
+      mmFallbackToBot(
+        "Connexion perdue : pas de vrai joueur possible.",
+        "Duel contre le Bot, 100 % hors ligne. La manche décisive marche aussi."
+      );
+      return;
+    }
     var left=mmDeadline-Date.now();
     if(left<=0){
       if(mmPending&&mmExtensions<2){
@@ -2971,7 +3106,8 @@ function mmMarkFound(){
   $("matchStatus").textContent="Vrai joueur trouvé !";
 }
 function startBotDuel(){
-  if(mmCancelled||mmFound)return;
+  if(mmCancelled||mmFound||mmBotStarted)return;
+  mmBotStarted=true;mmPending=false;
   mmStopCountdown();mmCleanup();
   destroyPeer();resetOnlineState();
   vsBot=true;isHost=true;connected=true;salonCode="";
@@ -2979,16 +3115,25 @@ function startBotDuel(){
   botSkill=245+Math.random()*95; /* niveau du Bot pour ce duel */
   scoreMe=0;scoreOpp=0;roundNum=1;matchOver=false;
   SFX.found();vibe([50,60,50]);
-  toast("Aucun joueur trouvé : duel contre le Bot");
+  toast(isOffline()?"Sans connexion : duel contre le Bot":"Aucun joueur trouvé : duel contre le Bot");
   startDuelScreen();
-  setTapZone("wait",IC.wait,"Prépare-toi","Aucun joueur trouvé : tu affrontes le Bot. Attends le vert, puis tape le plus vite possible.");
+  setTapZone("wait",IC.wait,"Prépare-toi",isOffline()?
+    "Sans connexion : tu affrontes le Bot hors ligne. Attends le vert, puis tape le plus vite possible.":
+    "Aucun joueur trouvé : tu affrontes le Bot. Attends le vert, puis tape le plus vite possible.");
   later(hostArm,1100);
 }
 $("btnCancelMatch").addEventListener("click",function(){
-  mmCancelled=true;mmStopCountdown();mmCleanup();SFX.click();vibe(20);show("scr-home");
+  mmSession++;mmCancelled=true;mmStopCountdown();mmCleanup();SFX.click();vibe(20);show("scr-home");
 });
 function matchmakingStep(){
-  if(mmCancelled||mmFound)return;
+  if(mmCancelled||mmFound||mmBotStarted)return;
+  if(isOffline()){
+    mmFallbackToBot(
+      "Sans connexion : pas de vrai joueur possible.",
+      "Duel contre le Bot, 100 % hors ligne. La manche décisive marche aussi."
+    );
+    return;
+  }
   mmPending=false;
   if(++mmTries>40){startBotDuel();return}
   mmCleanup();
@@ -3025,7 +3170,14 @@ function matchmakingStep(){
   });
 }
 function matchmakingJoin(){
-  if(mmCancelled||mmFound)return;
+  if(mmCancelled||mmFound||mmBotStarted)return;
+  if(isOffline()){
+    mmFallbackToBot(
+      "Sans connexion : pas de vrai joueur possible.",
+      "Duel contre le Bot, 100 % hors ligne. La manche décisive marche aussi."
+    );
+    return;
+  }
   mmCleanup();
   var p=new Peer({debug:0});
   mmPeer=p;var got=false;
@@ -3041,7 +3193,7 @@ function matchmakingJoin(){
       if(m.t==="mm-go"&&m.code){
         got=true;mmMarkFound();
         SFX.found();vibe([50,60,50]);
-        later(function(){mmCleanup();if(!mmCancelled)joinSalon(m.code,0)},250);
+        later(function(){mmCleanup();if(!mmCancelled)joinSalon(m.code,0,true)},250);
       }else if(m.t==="mm-busy"){
         got=true;mmPending=false;later(matchmakingStep,700+Math.random()*600);
       }
@@ -3398,24 +3550,110 @@ $("btnLocalAgain").addEventListener("click",function(){
   var params=new URLSearchParams(window.location.search);
   var code=(params.get("salon")||"").trim().toUpperCase();
   if(!code)return;
+  pendingInviteCode=code;
   $("joinCode").value=code;
   var banner=$("inviteBanner");
   banner.style.display="";
-  banner.textContent="On t'invite à un duel ! Salon "+code+".";
-  if($("myName").value.trim()){
+  if(isOffline()){
+    banner.textContent="On t'invite à un duel (salon "+code+"), mais tu es sans connexion. Le salon rejoindra dès le retour d'Internet ; en attendant, le Bot et le 2 joueurs même écran marchent hors ligne.";
+    if(!$("myName").value.trim()){
+      setTimeout(function(){try{$("myName").focus()}catch(e){}},500);
+    }
+  }else if($("myName").value.trim()){
     banner.textContent="On t'invite à un duel ! Connexion au salon "+code+"…";
-    setTimeout(function(){joinSalon(code,0)},700);
+    setTimeout(function(){
+      if(inviteJoined||isOffline())return;
+      inviteJoined=true;joinSalon(code,0,false);
+    },700);
   }else{
     banner.textContent="On t'invite à un duel ! Mets ton prénom, puis appuie sur En ligne avec code pour rejoindre le salon "+code+".";
     setTimeout(function(){try{$("myName").focus()}catch(e){}},500);
-    /* dès que le prénom est rempli, on rejoint tout seul */
-    var joined=false;
-    $("myName").addEventListener("change",function(){
-      if(joined||!$("myName").value.trim())return;
-      joined=true;store.set("name",$("myName").value.trim());
-      joinSalon(code,0);
-    });
   }
+  /* dès que le prénom est rempli (et qu'il y a du réseau), on rejoint tout seul */
+  $("myName").addEventListener("change",function(){
+    if(inviteJoined||isOffline()||!pendingInviteCode||!$("myName").value.trim())return;
+    inviteJoined=true;store.set("name",$("myName").value.trim());
+    joinSalon(pendingInviteCode,0,false);
+  });
+})();
+
+/* ================================================================
+   CONNEXION PERDUE / RETROUVÉE + SERVICE WORKER (hors ligne)
+   sw.js doit être publié à côté de index.html. Il met la page, le
+   manifest, les icônes, les polices et PeerJS en cache après la
+   première visite, et purge les anciens caches à chaque version.
+   ================================================================ */
+var swRegistration=null;
+window.addEventListener("offline",function(){
+  updateOfflineBanner();
+  boardOffline=true;boardLoadFailed=false;renderLeaderboard();
+  setBoardStatus(globalBoard.length?
+    "Sans connexion : classement commun indisponible. Les temps déjà affichés peuvent ne pas être à jour.":
+    "Sans connexion : le classement commun est indisponible. Il reviendra dès le retour d'Internet ; le Bot et le 2 joueurs même écran marchent hors ligne.");
+  if($("scr-match").classList.contains("on")&&!mmCancelled&&!mmFound&&!mmBotStarted){
+    mmFallbackToBot(
+      "Connexion perdue : pas de vrai joueur possible.",
+      "Duel contre le Bot, 100 % hors ligne. La manche décisive marche aussi."
+    );
+    toast("Sans connexion : duel contre le Bot");
+  }else if(!vsBot&&$("scr-salon").classList.contains("on")){
+    $("salonStatus").textContent="Sans connexion : le salon en ligne est en pause. Il faudra Internet pour jouer avec ton pote.";
+    onlineError("salonErr",OFFLINE_ONLINE_MSG,true);
+    toast("Sans connexion : salon en ligne en pause");
+  }else if(!vsBot&&$("scr-duel").classList.contains("on")){
+    toast("Sans connexion : le duel en ligne risque de se couper");
+  }else if($("scr-online").classList.contains("on")){
+    onlineError("onlineErr",OFFLINE_ONLINE_MSG,true);
+  }
+});
+window.addEventListener("online",function(){
+  updateOfflineBanner();
+  offlineBoardToastShown=false;
+  $("onlineErr").classList.remove("on");
+  toast("Connexion revenue");
+  boardLoaded=false;loadGlobalBoard();flushPendingBoard();
+  if(swRegistration)swRegistration.update().catch(function(){});
+  if(pendingInviteCode&&!inviteJoined&&$("myName").value.trim()&&$("scr-home").classList.contains("on")){
+    inviteJoined=true;
+    $("inviteBanner").textContent="Connexion revenue ! Connexion au salon "+pendingInviteCode+"…";
+    setTimeout(function(){joinSalon(pendingInviteCode,0,false)},500);
+  }
+});
+(function registerOffline(){
+  if(!("serviceWorker" in navigator)||!window.isSecureContext)return;
+  var path=window.location.pathname;
+  var dir;
+  if(path.charAt(path.length-1)==="/")dir=path;
+  else if(path.split("/").pop().indexOf(".")!==-1)dir=path.slice(0,path.lastIndexOf("/")+1);
+  else dir=path+"/";
+  var swUrl=window.location.origin+dir+"sw.js";
+  var scope=window.location.origin+dir;
+  var hadController=!!navigator.serviceWorker.controller;
+  var reloading=false;
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    /* première installation : rien à recharger, la page est déjà là */
+    if(!hadController||reloading)return;
+    if($("scr-home").classList.contains("on")&&!$("localGame").classList.contains("on")){
+      /* nouvelle version prête et aucun duel en cours : on l'applique */
+      reloading=true;
+      store.set("name",$("myName").value.trim());
+      toast("Nouvelle version prête, mise à jour…");
+      setTimeout(function(){window.location.reload()},700);
+    }else{
+      toast("Nouvelle version prête : elle s'appliquera au prochain lancement");
+    }
+  });
+  navigator.serviceWorker.register(swUrl,{scope:scope,updateViaCache:"none"})
+    .then(function(registration){
+      swRegistration=registration;
+      return registration.update();
+    })
+    .catch(function(){/* sw.js absent (aperçu) : le jeu marche en ligne comme avant */});
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible"&&!isOffline()&&swRegistration){
+      swRegistration.update().catch(function(){});
+    }
+  });
 })();
 })();
 </script>
