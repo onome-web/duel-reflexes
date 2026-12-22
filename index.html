@@ -1491,6 +1491,73 @@ input.txt:focus{animation:inputPop .35s cubic-bezier(.2,1.8,.4,1) both}
   *,*::before,*::after{animation-delay:0ms!important}
   .spark,#goFlash{display:none!important}
 }
+
+/* ================================================================
+   3 CASES DU DÉBUT : mise en valeur UNIQUEMENT sous le curseur
+   (ou à l'appui au doigt). Plus aucun balancement ni reflet
+   automatique : au repos les 3 cases sont normales. Celle que le
+   curseur survole grandit, se soulève, penche vers le curseur
+   (--rx/--ry suivis en JS), gagne un contour lumineux arrondi qui
+   épouse sa forme (anneaux box-shadow + halo de sa couleur), une
+   ombre dure plus forte et un reflet qui la traverse. Les deux
+   autres ne bougent pas. Hitbox = la case exacte, rien de plus.
+   ================================================================ */
+.modes .tile{
+  --glow:#38bdf8;--rx:0deg;--ry:0deg;--mx:50%;--my:50%;
+  cursor:pointer;z-index:0;touch-action:manipulation;
+  animation:tilein .7s cubic-bezier(.2,1.4,.4,1) backwards;
+  animation-delay:var(--d,0s);
+  transform:perspective(750px) translateY(0) scale(1) rotateX(0deg) rotateY(0deg);
+  transition:transform .18s ease-out,box-shadow .2s ease,filter .2s ease;
+}
+.modes .tile:nth-child(2){--glow:#ff5d8f}
+.modes .tile:nth-child(3){--glow:#22c55e}
+.modes .tile:focus{outline:none}
+/* reflet : halo qui suit le curseur + bande de lumière, éteint au repos */
+.modes .tile::after{
+  content:"";position:absolute;inset:0;left:0;right:0;top:0;bottom:0;width:auto;
+  border-radius:inherit;pointer-events:none;z-index:2;opacity:0;
+  transform:none;animation:none;
+  background:
+    radial-gradient(320px circle at var(--mx) var(--my),rgba(255,255,255,.55),rgba(255,255,255,0) 60%),
+    linear-gradient(105deg,transparent 42%,rgba(255,255,255,.7) 50%,transparent 58%);
+  background-size:100% 100%,260% 100%;
+  background-position:0 0,130% 0;
+  background-repeat:no-repeat;
+  transition:opacity .18s ease;
+}
+@keyframes tileShine{
+  from{background-position:0 0,130% 0}
+  to{background-position:0 0,-40% 0}
+}
+@media(hover:hover) and (pointer:fine){
+  .modes .tile:hover,.modes .tile:focus-visible{
+    transform:perspective(750px) translateY(-11px) scale(1.045) rotateX(var(--rx)) rotateY(var(--ry));
+    box-shadow:0 0 0 4px #fff,0 0 0 8px var(--glow),0 0 34px 6px var(--glow),13px 16px 0 var(--ink);
+    filter:brightness(1.07) saturate(1.14);
+    z-index:3;
+  }
+  .modes .tile:hover::after,.modes .tile:focus-visible::after{
+    opacity:1;animation:tileShine .75s ease both;
+  }
+  .modes .tile:hover .ico{animation-duration:.55s}
+  .modes .tile:hover .arrow{background:var(--yellow);animation-duration:.4s}
+}
+/* téléphone (et clic souris) : même mise en valeur à l'appui */
+.modes .tile:active{
+  /* même animation d'entrée qu'au repos : l'appui ne la relance pas */
+  animation:tilein .7s cubic-bezier(.2,1.4,.4,1) backwards;
+  animation-delay:var(--d,0s);
+  transform:perspective(750px) translateY(-7px) scale(1.035) rotateX(var(--rx)) rotateY(var(--ry));
+  box-shadow:0 0 0 4px #fff,0 0 0 8px var(--glow),0 0 30px 5px var(--glow),10px 12px 0 var(--ink);
+  filter:brightness(1.07) saturate(1.14);
+  z-index:3;
+}
+.modes .tile:active::after{opacity:1;animation:tileShine .6s ease both}
+@media(prefers-reduced-motion:reduce){
+  .modes .tile:hover,.modes .tile:active{transform:none}
+  .modes .tile::after{animation:none!important}
+}
 </style>
 <style data-fix-scroll-iphone>
 [data-generated-space-root]{position:static !important;overflow:visible !important;inset:auto !important;min-height:100dvh;}
@@ -2917,6 +2984,50 @@ onMessage=function(m){
   }
   _onMessage(m);
 };
+
+/* ----- 3 cases du début : penchent vers le curseur -----
+   On ne fait que poser --rx/--ry (inclinaison) et --mx/--my
+   (position du reflet) sur la case survolée ou touchée ; tout
+   l'effet visuel est en CSS (:hover / :active). Au repos et dès
+   que le curseur sort, la case redevient normale. */
+(function(){
+  var tiles=document.querySelectorAll(".modes .tile");
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
+  function setTilt(tile,e){
+    var r=tile.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    var px=(e.clientX-r.left)/r.width;
+    var py=(e.clientY-r.top)/r.height;
+    px=Math.max(0,Math.min(1,px));
+    py=Math.max(0,Math.min(1,py));
+    tile.style.setProperty("--mx",(px*100).toFixed(1)+"%");
+    tile.style.setProperty("--my",(py*100).toFixed(1)+"%");
+    if(reduce.matches){
+      tile.style.setProperty("--rx","0deg");
+      tile.style.setProperty("--ry","0deg");
+      return;
+    }
+    tile.style.setProperty("--ry",((px-.5)*12).toFixed(2)+"deg");
+    tile.style.setProperty("--rx",((.5-py)*10).toFixed(2)+"deg");
+  }
+  function resetTilt(tile){
+    tile.style.setProperty("--rx","0deg");
+    tile.style.setProperty("--ry","0deg");
+    tile.style.setProperty("--mx","50%");
+    tile.style.setProperty("--my","50%");
+  }
+  for(var i=0;i<tiles.length;i++){
+    (function(tile){
+      tile.addEventListener("pointermove",function(e){
+        if(e.pointerType==="mouse"||e.pointerType==="pen")setTilt(tile,e);
+      });
+      tile.addEventListener("pointerdown",function(e){setTilt(tile,e)});
+      tile.addEventListener("pointerleave",function(){resetTilt(tile)});
+      tile.addEventListener("pointercancel",function(){resetTilt(tile)});
+      tile.addEventListener("blur",function(){resetTilt(tile)});
+    })(tiles[i]);
+  }
+})();
 
 /* ----- boutons en ligne ----- */
 $("modeOnline").addEventListener("click",function(){SFX.pop();vibe(25);show("scr-online")});
