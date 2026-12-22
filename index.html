@@ -538,13 +538,8 @@ input.code-in{text-transform:uppercase;letter-spacing:.35em;text-align:center;fo
   #localGame>.center-band button:active,.lrps-center button:active{
     transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink);
   }
-  #btnLocalQuit,#btnLocalRpsQuit{right:calc(50% + 42px);background:var(--paper)}
-  #btnLocalAgain{left:calc(50% + 42px);background:var(--green)}
-  .center-band .fs-icon{
-    left:50%;transform:translateX(-50%);
-    width:54px;min-width:54px;height:54px;background:var(--yellow);
-  }
-  .center-band .fs-icon:active{transform:translateX(-50%) translate(3px,3px)}
+  #btnLocalQuit,#btnLocalRpsQuit{right:calc(50% + 8px);background:var(--paper)}
+  #btnLocalAgain{left:calc(50% + 8px);background:var(--green)}
 
   /* manche décisive PC : mêmes cases, même centre flottant */
   .lrps-half{
@@ -637,48 +632,7 @@ input.code-in{text-transform:uppercase;letter-spacing:.35em;text-align:center;fo
   font-family:"Bricolage Grotesque",sans-serif;font-weight:800;padding:7px 14px;font-size:16px;
 }
 
-/* ---------- bouton plein écran ---------- */
-.toggle.fs-home{background:var(--yellow);font-size:16px;padding:10px 22px}
-.toggle.fs-home svg{width:24px;height:24px}
 .quit-row{gap:10px;align-items:center;flex-wrap:wrap}
-.fs-pill{
-  font-weight:900;font-size:15px;background:var(--yellow);border:3px solid var(--ink);
-  border-radius:999px;padding:8px 18px;min-height:48px;box-shadow:4px 4px 0 var(--ink);
-  display:inline-flex;align-items:center;gap:8px;transition:transform .12s,box-shadow .12s;
-}
-.fs-pill svg{width:22px;height:22px}
-.fs-pill:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
-.center-band .fs-icon{
-  width:48px;min-width:48px;height:48px;padding:0;display:inline-flex;
-  align-items:center;justify-content:center;border-radius:50%;
-}
-.center-band .fs-icon svg{width:24px;height:24px}
-html:fullscreen{background:linear-gradient(160deg,#efe9ff 0%,#e2d7ff 45%,#d8ccff 100%)}
-html:-webkit-full-screen{background:linear-gradient(160deg,#efe9ff 0%,#e2d7ff 45%,#d8ccff 100%)}
-
-/* aide plein écran (iPhone Safari) */
-#fsHelp{
-  position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
-  background:rgba(36,29,58,.55);padding:18px;
-  padding-bottom:max(18px,var(--safe-b));
-}
-#fsHelp.on{display:flex}
-.fs-card{
-  background:var(--paper);border:3.5px solid var(--ink);border-radius:26px;
-  box-shadow:7px 7px 0 var(--ink);padding:22px;max-width:440px;width:100%;
-  max-height:calc(100dvh - 40px);overflow-y:auto;
-  animation:tilein .5s cubic-bezier(.2,1.4,.4,1) both;
-}
-.fs-card h2{font-size:28px;margin-bottom:8px}
-.fs-card p{font-weight:700;line-height:1.45;margin:0 0 12px}
-.fs-steps{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:10px}
-.fs-steps li{display:flex;gap:12px;align-items:flex-start;font-weight:800;line-height:1.35}
-.fs-steps .n{
-  flex:none;width:32px;height:32px;border-radius:50%;border:2.5px solid var(--ink);
-  display:flex;align-items:center;justify-content:center;
-  font-family:"Bricolage Grotesque",sans-serif;font-size:17px;
-}
-.fs-steps svg{width:22px;height:22px;display:inline-block;vertical-align:-5px;margin:0 2px}
 
 /* toast + confettis */
 #toast{
@@ -964,7 +918,7 @@ input.code-in{background:var(--paper);box-shadow:inset 3px 3px 0 rgba(36,29,58,.
   .score-card .sc{width:52px;height:52px;font-size:30px}
 }
 
-/* ---------- PC : tout respire, plein écran équilibré ---------- */
+/* ---------- PC : tout respire, grand écran équilibré ---------- */
 @media(min-width:760px){
   .wrap{max-width:1120px;padding:26px 28px calc(48px + var(--safe-b))}
   .hero h1{font-size:clamp(84px,10vw,124px)}
@@ -1078,7 +1032,7 @@ input.code-in{background:var(--paper);box-shadow:inset 3px 3px 0 rgba(36,29,58,.
   #btnNextRound,#btnRematch{min-height:58px;font-size:20px;padding:10px 18px}
   #rematchStatus:not(:empty){padding:6px 16px;font-size:14px}
   .quit-row{margin-top:4px}
-  .quit-btn,.fs-pill{min-height:44px;padding-top:6px;padding-bottom:6px}
+  .quit-btn{min-height:44px;padding-top:6px;padding-bottom:6px}
   .rps-zone{gap:7px}
   .rps-sub{font-size:15px;padding:6px 16px 7px}
   .rps-hand{width:76px;height:76px}
@@ -1115,8 +1069,8 @@ input.code-in{background:var(--paper);box-shadow:inset 3px 3px 0 rgba(36,29,58,.
 }
 
 /* ---------- boutons DANS la case, en bas ----------
-   Pareil qu'en haut pour « Manche n° » : le bouton Prêt / Revanche,
-   Plein écran et Quitter le duel vivent en bas à l'intérieur de la
+   Pareil qu'en haut pour « Manche n° » : le bouton Prêt / Revanche
+   et Quitter le duel vivent en bas à l'intérieur de la
    grande case. La case va donc jusqu'en bas de l'écran, et son
    contenu réserve la place du bas pour ne jamais passer dessous. */
 .duel-foot{
@@ -1136,7 +1090,7 @@ input.code-in{background:var(--paper);box-shadow:inset 3px 3px 0 rgba(36,29,58,.
   transition:transform .12s,box-shadow .12s;
 }
 .duel-foot .quit-btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
-/* place réservée en bas de la case : rangée Plein écran / Quitter seule
+/* place réservée en bas de la case : rangée Quitter seule
    pendant la manche, + le gros bouton Prêt pendant la pause */
 .duel-case .tap-zone,.duel-case .rps-zone{padding-bottom:88px}
 .duel-case:has(.duel-actions:not(.hidden)) .tap-zone{padding-bottom:174px}
@@ -1157,7 +1111,7 @@ input.code-in{background:var(--paper);box-shadow:inset 3px 3px 0 rgba(36,29,58,.
 @media(max-height:560px){
   .duel-foot{bottom:8px;gap:6px}
   #btnNextRound,#btnRematch{min-height:46px;font-size:18px;padding:8px 16px}
-  .duel-foot .quit-btn,.duel-foot .fs-pill{min-height:40px;padding-top:4px;padding-bottom:4px}
+  .duel-foot .quit-btn{min-height:40px;padding-top:4px;padding-bottom:4px}
   .duel-case .tap-zone,.duel-case .rps-zone{padding-bottom:62px}
   .duel-case:has(.duel-actions:not(.hidden)) .tap-zone{padding-bottom:114px}
   .duel-case:has(#rematchStatus:not(:empty)) .tap-zone{padding-bottom:148px}
@@ -1168,8 +1122,8 @@ input.code-in{background:var(--paper);box-shadow:inset 3px 3px 0 rgba(36,29,58,.
   .duel-foot .big-btn svg{width:24px;height:24px}
 }
 
-/* ---------- app installée (écran d'accueil) : vrai plein écran ----------
-   Manifest display fullscreen + balises Apple : le jeu se lance sans
+/* ---------- app installée (écran d'accueil) ----------
+   Manifest + balises Apple : le jeu se lance sans
    barres de navigateur. Le fond couvre tout l'écran (viewport-fit
    cover), le contenu respecte les zones sûres (encoche, barre du bas),
    et aucun rebond ne révèle de bord blanc. */
@@ -1255,7 +1209,7 @@ input.txt:focus{animation:inputPop .35s cubic-bezier(.2,1.8,.4,1) both}
   38%{transform:scale(1.032) rotate(-.4deg)}
   50%,92%{transform:scale(1) rotate(0deg)}
 }
-.big-btn svg,.fs-pill svg,.quit-btn svg{animation:iconWiggle 1.8s ease-in-out infinite alternate}
+.big-btn svg,.quit-btn svg{animation:iconWiggle 1.8s ease-in-out infinite alternate}
 .btn-pop{animation:btnPop .38s cubic-bezier(.2,1.9,.4,1) both!important}
 @keyframes btnPop{0%{transform:scale(1)}35%{transform:scale(.93) rotate(-1.2deg)}70%{transform:scale(1.06) rotate(.8deg)}100%{transform:scale(1)}}
 #toast.on{animation:toastIn .5s cubic-bezier(.2,1.7,.4,1) both}
@@ -1610,7 +1564,6 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     <div class="toggles">
       <button class="toggle" id="tglSound" aria-pressed="true"></button>
       <button class="toggle" id="tglVibe" aria-pressed="true"></button>
-      <button class="toggle fs-home js-fs" type="button" aria-pressed="false"></button>
     </div>
 
     <div class="card lb-card" style="--d:.55s">
@@ -1752,7 +1705,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
             <button class="big-btn pulse" id="btnRematch" style="background:var(--green);display:none"><span data-ic="again"></span>Revanche</button>
             <p class="hint" id="rematchStatus"></p>
           </div>
-          <div class="quit-row"><button class="fs-pill js-fs" type="button" aria-pressed="false"></button><button class="quit-btn" id="btnQuitDuel">Quitter le duel</button></div>
+          <div class="quit-row"><button class="quit-btn" id="btnQuitDuel">Quitter le duel</button></div>
         </div>
       </div>
     </div>
@@ -1780,7 +1733,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
   </section>
 </div>
 
-<!-- ============ 2 JOUEURS : JEU PLEIN ÉCRAN ============ -->
+<!-- ============ 2 JOUEURS : JEU ============ -->
 <div id="localGame" aria-hidden="true">
   <button class="half top idle" id="halfTop" aria-label="Côté du joueur 2 — touche P sur PC">
     <span class="h-round" id="ltRound">Manche 1</span>
@@ -1793,7 +1746,6 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
   <div class="center-band">
     <button id="btnLocalQuit">Quitter</button>
     <div class="cb-mid" id="localMid">Manche 1 — premier à 5</div>
-    <button class="fs-icon js-fs js-fs-icon" type="button" aria-pressed="false" aria-label="Plein écran" title="Plein écran"></button>
     <button id="btnLocalAgain" style="display:none">Revanche</button>
   </div>
   <button class="half bottom idle" id="halfBottom" aria-label="Côté du joueur 1 — touche A sur PC">
@@ -1818,8 +1770,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     <div class="center-band lrps-center">
       <button id="btnLocalRpsQuit">Quitter</button>
       <div class="cb-mid" id="lrpsMid">Égalité 4-4, manche décisive</div>
-      <button class="fs-icon js-fs js-fs-icon" type="button" aria-pressed="false" aria-label="Plein écran" title="Plein écran"></button>
-      <span class="cb-score" id="lrpsScoreMid">4 — 4</span>
+        <span class="cb-score" id="lrpsScoreMid">4 — 4</span>
     </div>
     <section class="lrps-half bottom" aria-label="Côté du joueur du bas">
       <span class="lrps-title">Manche décisive</span>
@@ -1833,18 +1784,6 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
 </div>
 
 <div id="confetti" aria-hidden="true"></div>
-<div id="fsHelp" role="dialog" aria-modal="true" aria-labelledby="fsHelpTitle">
-  <div class="fs-card">
-    <h2 id="fsHelpTitle">Plein écran sur iPhone</h2>
-    <p id="fsHelpIntro">Sur iPhone, le plein écran passe par l'écran d'accueil. Un simple signet rouvre Safari avec ses barres : il faut la vraie icône, ajoutée depuis Safari.</p>
-    <ol class="fs-steps">
-      <li><span class="n" style="background:var(--blue)">1</span><span id="fsStep1">Ouvre ce jeu dans Safari (pas dans une autre app), puis tape Partager <span data-ic="share"></span> en bas.</span></li>
-      <li><span class="n" style="background:var(--pink)">2</span><span>Choisis « Sur l'écran d'accueil », puis « Ajouter ». Si tu avais déjà une icône, supprime-la d'abord, puis ré-ajoute-la : l'ancienne ne connaît pas le plein écran.</span></li>
-      <li><span class="n" style="background:var(--green)">3</span><span>Ouvre Duel Réflexes depuis la nouvelle icône éclair : il se lance en plein écran, sans les barres de Safari.</span></li>
-    </ol>
-    <button class="big-btn" id="btnFsHelpClose" type="button" style="background:var(--green)"><span data-ic="check"></span>Compris, je continue</button>
-  </div>
-</div>
 <div id="toast" role="status"></div>
 <script>
 (function(){
@@ -1874,8 +1813,6 @@ var IC={
  cross:'<svg class="ic" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="19" fill="#ffadad" stroke="#241d3a" stroke-width="3"/><path d="M17 17l14 14M31 17L17 31" stroke="#241d3a" stroke-width="5" stroke-linecap="round"/></svg>',
  pierre:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M11 27V17a4 4 0 0 1 8 0v-3a4 4 0 0 1 8 0v-1a4 4 0 0 1 8 0v3a4 4 0 0 1 4 4v10c0 8-6 13-14 13S11 38 11 30v-3z" fill="#cdb4ff" stroke="#241d3a" stroke-width="3" stroke-linejoin="round"/><path d="M11 27h28M19 19v8M27 16v11M35 18v9M11 32c5 0 8-2 10-6" stroke="#241d3a" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>',
  feuille:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M16 44V22a4 4 0 0 1 8 0V12a4 4 0 0 1 8 0v10a4 4 0 0 1 8 0v12c0 8-6 12-13 12S14 40 11 33l-3.5-8A4 4 0 0 1 15 21l1 3" fill="#95e6a3" stroke="#241d3a" stroke-width="3" stroke-linejoin="round"/></svg>',
- expand:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M18 6H9a3 3 0 0 0-3 3v9M30 6h9a3 3 0 0 1 3 3v9M42 30v9a3 3 0 0 1-3 3h-9M18 42H9a3 3 0 0 1-3-3v-9" stroke="#241d3a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 6l12 12M42 6L30 18M42 42L30 30M6 42l12-12" stroke="#241d3a" stroke-width="4" stroke-linecap="round"/></svg>',
- compress:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M18 6v9a3 3 0 0 1-3 3H6M42 18h-9a3 3 0 0 1-3-3V6M30 42v-9a3 3 0 0 1 3-3h9M6 30h9a3 3 0 0 1 3 3v9" stroke="#241d3a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 6l11 11M42 6L31 17M42 42L31 31M6 42l11-11" stroke="#241d3a" stroke-width="4" stroke-linecap="round"/></svg>',
  ciseaux:'<svg class="ic" viewBox="0 0 48 48" fill="none"><path d="M23 29 13 10a4 4 0 0 1 7-3.5L26 22l5-16a4 4 0 0 1 7.5 2L32 29" fill="#ffd166" stroke="#241d3a" stroke-width="3" stroke-linejoin="round"/><path d="M13 27h22v7c0 6-5 10-11 10S13 40 13 34v-7z" fill="#ff8fab" stroke="#241d3a" stroke-width="3" stroke-linejoin="round"/><path d="M20 34h8" stroke="#241d3a" stroke-width="2.6" stroke-linecap="round"/></svg>'
 };
 $$("[data-ic]").forEach(function(el){el.innerHTML=IC[el.getAttribute("data-ic")]||""});
@@ -2097,85 +2034,6 @@ function renderToggles(){
 $("tglSound").addEventListener("click",function(){settings.sound=!settings.sound;store.set("settings",settings);renderToggles();if(settings.sound)SFX.pop();vibe(20)});
 $("tglVibe").addEventListener("click",function(){settings.vibe=!settings.vibe;store.set("settings",settings);renderToggles();SFX.click();vibe(40)});
 renderToggles();
-
-/* ---------- plein écran (accueil + duels) ----------
-   App installée : le manifest (display fullscreen, repli standalone)
-   et les balises Apple lancent le jeu sans barres de navigateur.
-   Bouton : vrai plein écran API quand elle existe (PC, Android,
-   iPad, et app installée Android), même déjà en standalone.
-   Sur iPhone Safari, pas d'API : aide « écran d'accueil » (un signet
-   ne suffit pas, et une ancienne icône doit être ré-ajoutée). */
-function fsElement(){return document.fullscreenElement||document.webkitFullscreenElement||null}
-function fsStandalone(){
-  if(window.navigator.standalone===true)return true; /* iOS écran d'accueil */
-  if(!window.matchMedia)return false;
-  return window.matchMedia("(display-mode: fullscreen)").matches||
-         window.matchMedia("(display-mode: standalone)").matches;
-}
-function fsApi(){
-  var el=document.documentElement;
-  return el.requestFullscreen||el.webkitRequestFullscreen||null;
-}
-function renderFsButtons(){
-  var on=!!fsElement();
-  /* déjà plein écran via l'app installée, sans API pour aller plus
-     loin ni pour sortir : le bouton le dit, sans promettre « Quitter » */
-  var already=!on&&fsStandalone()&&!fsApi();
-  $$(".js-fs").forEach(function(b){
-    var iconOnly=b.classList.contains("js-fs-icon");
-    b.innerHTML=(on?IC.compress:IC.expand)+(iconOnly?"":(on?"Quitter le plein écran":"Plein écran"));
-    b.setAttribute("aria-pressed",(on||already)?"true":"false");
-    if(iconOnly){
-      b.setAttribute("aria-label",on?"Quitter le plein écran":"Plein écran");
-      b.title=on?"Quitter le plein écran":"Plein écran";
-    }
-  });
-}
-function showFsHelp(){
-  var ua=navigator.userAgent||"";
-  var isIPhone=/iPhone|iPod/.test(ua);
-  if(!isIPhone){
-    $("fsHelpTitle").textContent="Plein écran indisponible ici";
-    $("fsHelpIntro").textContent="Le plein écran n'est pas autorisé dans cette fenêtre. Ouvre le jeu dans ton navigateur, puis réessaie — ou installe-le sur ton écran d'accueil : un simple signet rouvre le navigateur avec ses barres.";
-    $("fsStep1").textContent="Ouvre le menu de ton navigateur (ou le bouton Partager).";
-  }
-  $("fsHelp").classList.add("on");
-}
-function hideFsHelp(){$("fsHelp").classList.remove("on")}
-function toggleFullscreen(){
-  SFX.click();vibe(20);
-  if(fsElement()){
-    var exit=document.exitFullscreen||document.webkitExitFullscreen;
-    if(exit){try{var p=exit.call(document);if(p&&p.catch)p.catch(function(){})}catch(e){}}
-    return;
-  }
-  var el=document.documentElement;
-  var req=fsApi();
-  if(req){
-    /* même en app installée standalone : l'API enlève aussi la
-       barre de statut quand le système le permet */
-    try{
-      var r;
-      try{r=req.call(el,{navigationUI:"hide"})}catch(e1){r=req.call(el)}
-      if(r&&r.catch)r.catch(function(){if(fsStandalone())toast("Tu es déjà en plein écran");else showFsHelp()});
-    }catch(e){if(fsStandalone())toast("Tu es déjà en plein écran");else showFsHelp()}
-    return;
-  }
-  if(fsStandalone()){toast("Tu es déjà en plein écran");return}
-  showFsHelp();
-}
-$$(".js-fs").forEach(function(b){b.addEventListener("click",toggleFullscreen)});
-$("btnFsHelpClose").addEventListener("click",function(){SFX.click();hideFsHelp()});
-$("fsHelp").addEventListener("click",function(e){if(e.target===this)hideFsHelp()});
-document.addEventListener("fullscreenchange",renderFsButtons);
-document.addEventListener("webkitfullscreenchange",renderFsButtons);
-if(window.matchMedia){
-  ["(display-mode: fullscreen)","(display-mode: standalone)"].forEach(function(q){
-    var mq=window.matchMedia(q);
-    if(mq.addEventListener)mq.addEventListener("change",renderFsButtons);
-  });
-}
-renderFsButtons();
 
 /* ---------- écrans / toast / confettis ---------- */
 function show(id){
