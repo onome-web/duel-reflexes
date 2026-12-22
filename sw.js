@@ -6,7 +6,7 @@
 "use strict";
 
 var CACHE_PREFIX = "duel-reflexes-";
-var CACHE_NAME = CACHE_PREFIX + "7cee3bf335ce";
+var CACHE_NAME = CACHE_PREFIX + "3c0443f377da";
 var INDEX_URL = new URL("./index.html", self.location.href).href;
 var CORE_ASSETS = [
   "./",

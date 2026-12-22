@@ -2227,17 +2227,50 @@ var timers=[];
 function later(fn,ms){var t=setTimeout(fn,ms);timers.push(t);return t}
 function clearTimers(){timers.forEach(clearTimeout);timers=[]}
 
-function peerReady(){
-  if(typeof Peer!=="undefined")return true;
-  if(isOffline())return false; /* pas la peine de charger un CDN sans réseau */
-  /* secours : deuxième CDN */
-  if(!peerReady.tried){
-    peerReady.tried=true;
-    var s=document.createElement("script");
-    s.src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js";
-    document.head.appendChild(s);
-  }
-  return false;
+/* Serveurs relais explicites : entre deux téléphones (4G/5G, box),
+   la connexion directe échoue souvent, il faut un relais TURN.
+   On donne l'UDP, le TCP et le TLS : si un chemin est bloqué par
+   l'opérateur, un autre passe. Sans ça, la jonction chargeait
+   pour toujours sans jamais aboutir ni afficher d'erreur. */
+var PEER_OPTS={debug:0,config:{iceServers:[
+  {urls:"stun:stun.l.google.com:19302"},
+  {urls:"stun:stun1.l.google.com:19302"},
+  {urls:"stun:stun2.l.google.com:19302"},
+  {urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],
+   username:"peerjs",credential:"peerjsp"},
+  {urls:["turn:eu-0.turn.peerjs.com:3478?transport=tcp","turn:us-0.turn.peerjs.com:3478?transport=tcp"],
+   username:"peerjs",credential:"peerjsp"},
+  {urls:["turns:eu-0.turn.peerjs.com:5349?transport=tcp","turns:us-0.turn.peerjs.com:5349?transport=tcp"],
+   username:"peerjs",credential:"peerjsp"}
+]}};
+function makePeer(id){
+  return id?new Peer(id,PEER_OPTS):new Peer(PEER_OPTS);
+}
+/* Charge PeerJS si le premier CDN n'a pas répondu, et attend
+   vraiment la fin du chargement avant de continuer (avant, on
+   affichait une erreur dès le premier clic). */
+var peerLibWaiters=null;
+function ensurePeerLib(ok,fail){
+  if(typeof Peer!=="undefined"){ok();return}
+  if(isOffline()){fail();return}
+  if(peerLibWaiters){peerLibWaiters.push([ok,fail]);return}
+  peerLibWaiters=[[ok,fail]];
+  var done=false;
+  var finish=function(loaded){
+    if(done)return;done=true;
+    var waiters=peerLibWaiters;peerLibWaiters=null;
+    waiters.forEach(function(w){loaded?w[0]():w[1]()});
+  };
+  var sc=document.createElement("script");
+  sc.src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js";
+  sc.onload=function(){finish(typeof Peer!=="undefined")};
+  sc.onerror=function(){finish(false)};
+  document.head.appendChild(sc);
+  setTimeout(function(){finish(typeof Peer!=="undefined")},7000);
+}
+function peerLibError(){
+  show("scr-online");
+  onlineError("onlineErr","Le mode en ligne n'a pas pu se charger. Vérifie ta connexion, puis réessaie.");
 }
 function randomCode(){
   var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789",c="";
@@ -2279,69 +2312,147 @@ function offlineSalonBlocked(fromMatchmaking){
 }
 
 /* ----- création / jonction de salon ----- */
-function createSalon(code,fromMatchmaking){
+function createSalon(code,fromMatchmaking,attempt){
+  attempt=attempt||0;
   if(offlineSalonBlocked(fromMatchmaking))return;
-  if(!peerReady()){onlineError("onlineErr","Le mode en ligne n'a pas pu se charger. Vérifie ta connexion, ou joue en 2 joueurs même écran.");return}
+  if(typeof Peer==="undefined"){
+    show("scr-salon");
+    $("salonStatus").innerHTML="Chargement du mode en ligne<span class='waiting-dots'><i></i><i></i><i></i></span>";
+    ensurePeerLib(function(){createSalon(code,fromMatchmaking,attempt)},peerLibError);
+    return;
+  }
   destroyPeer();resetOnlineState();
   isHost=true;salonCode=code||randomCode();
   show("scr-salon");renderSalon();
+  $("salonErr").classList.remove("on");
   $("salonStatus").innerHTML="Création du salon<span class='waiting-dots'><i></i><i></i><i></i></span>";
-  peer=new Peer(PREFIX+salonCode.toLowerCase(),{debug:0});
-  peer.on("open",function(){
+  var p=makePeer(PREFIX+salonCode.toLowerCase());
+  peer=p;
+  var opened=false;
+  /* délai max : si le serveur ne répond pas, on recrée le salon
+     au lieu de charger pour toujours */
+  later(function(){
+    if(peer!==p||opened||oppName)return;
+    if(attempt<3){createSalon(salonCode,fromMatchmaking,attempt+1);return}
+    $("salonStatus").textContent="Création du salon impossible pour le moment.";
+    onlineError("salonErr","Le serveur en ligne ne répond pas. Vérifie ta connexion, puis réessaie de créer un salon.");
+  },9000);
+  p.on("open",function(){
+    if(peer!==p)return;
+    opened=true;
     renderSalon();
-    $("salonStatus").innerHTML=fromMatchmaking?"Adversaire trouvé, connexion en cours<span class='waiting-dots'><i></i><i></i><i></i></span>":"En attente de ton pote<span class='waiting-dots'><i></i><i></i><i></i></span>";
+    if(!oppName)$("salonStatus").innerHTML=fromMatchmaking?"Adversaire trouvé, connexion en cours<span class='waiting-dots'><i></i><i></i><i></i></span>":"En attente de ton pote<span class='waiting-dots'><i></i><i></i><i></i></span>";
   });
-  peer.on("connection",function(c){
+  /* téléphone verrouillé / appli en arrière-plan : le salon peut
+     perdre le serveur, ton pote ne le trouve plus. On se reconnecte
+     tout seul, sinon on recrée le salon avec le même code. */
+  p.on("disconnected",function(){
+    if(peer!==p||oppName||connected)return;
+    try{p.reconnect()}catch(e){}
+    later(function(){
+      if(peer!==p||oppName||connected)return;
+      if(p.disconnected||p.destroyed)createSalon(salonCode,fromMatchmaking,0);
+    },6000);
+  });
+  p.on("connection",function(c){
     if(conn&&conn.open){try{c.on("open",function(){c.send({t:"full"});setTimeout(function(){c.close()},300)})}catch(e){}return}
     conn=c;setupConn();
+    /* connexion de ton pote coincée (réseau) : on libère la place
+       pour que son réessai automatique puisse entrer */
+    later(function(){
+      if(conn===c&&!c.open){
+        try{c.close()}catch(e){}
+        conn=null;connected=false;
+        if(!oppName)$("salonStatus").innerHTML="En attente de ton pote<span class='waiting-dots'><i></i><i></i><i></i></span>";
+      }
+    },10000);
   });
-  peer.on("error",function(err){
+  p.on("error",function(err){
+    if(peer!==p)return;
     if(offlineSalonBlocked(fromMatchmaking))return;
-    if(err&&err.type==="unavailable-id"&&!fromMatchmaking){createSalon(randomCode(),false);return}
-    if(err&&err.type==="unavailable-id"&&fromMatchmaking){later(function(){createSalon(code,true)},800);return}
+    if(err&&err.type==="unavailable-id"&&!fromMatchmaking&&attempt===0){createSalon(randomCode(),false);return}
+    if(err&&err.type==="unavailable-id"&&attempt<5){later(function(){if(peer===p)createSalon(salonCode,fromMatchmaking,attempt+1)},1200);return}
+    if(!opened&&attempt<3){later(function(){if(peer===p)createSalon(salonCode,fromMatchmaking,attempt+1)},1200);return}
     onlineError("salonErr",isOffline()?OFFLINE_ONLINE_MSG:"Petit souci de connexion ("+(err&&err.type||"réseau")+"). Réessaie.");
   });
 }
 var joinSeq=0;
+var JOIN_MAX_ATTEMPTS=8;
 function joinSalon(code,attempt,fromMatchmaking){
   attempt=attempt||0;
   var mySeq=++joinSeq;
   if(offlineSalonBlocked(fromMatchmaking))return;
-  if(attempt>0){try{if(peer)peer.destroy()}catch(e){}}
-  if(!peerReady()){onlineError("onlineErr","Le mode en ligne n'a pas pu se charger. Vérifie ta connexion, ou joue en 2 joueurs même écran.");return}
-  if(attempt===0){destroyPeer();resetOnlineState();isHost=false;salonCode=code;show("scr-salon");renderSalon()}
-  $("salonStatus").innerHTML="Connexion au salon "+code+"<span class='waiting-dots'><i></i><i></i><i></i></span>";
-  peer=new Peer({debug:0});
-  peer.on("open",function(){
-    conn=peer.connect(PREFIX+code.toLowerCase(),{reliable:true});
+  if(typeof Peer==="undefined"){
+    isHost=false;salonCode=code;show("scr-salon");renderSalon();
+    $("salonStatus").innerHTML="Chargement du mode en ligne<span class='waiting-dots'><i></i><i></i><i></i></span>";
+    ensurePeerLib(function(){if(mySeq===joinSeq)joinSalon(code,attempt,fromMatchmaking)},peerLibError);
+    return;
+  }
+  if(attempt>0){try{if(peer)peer.destroy()}catch(e){}conn=null;connected=false}
+  if(attempt===0){destroyPeer();resetOnlineState();isHost=false;salonCode=code;show("scr-salon");renderSalon();$("salonErr").classList.remove("on")}
+  $("salonStatus").innerHTML="Connexion au salon "+code+(attempt>0?" (essai "+(attempt+1)+"/"+JOIN_MAX_ATTEMPTS+")":"")+"<span class='waiting-dots'><i></i><i></i><i></i></span>";
+  var p=makePeer();
+  peer=p;
+  /* délai max par essai : avant, si la connexion entre les deux
+     téléphones n'aboutissait pas, ça chargeait pour toujours.
+     Maintenant on réessaie tout seul avec une connexion neuve. */
+  later(function(){
+    if(mySeq!==joinSeq||oppName)return;
+    if(!$("scr-salon").classList.contains("on"))return;
+    joinFailed(code,attempt,fromMatchmaking);
+  },8000);
+  p.on("open",function(){
+    if(mySeq!==joinSeq||peer!==p)return;
+    conn=p.connect(PREFIX+code.toLowerCase(),{reliable:true});
     setupConn();
-    conn.on("error",function(){if(mySeq===joinSeq)joinFailed(code,attempt,fromMatchmaking)});
+    conn.on("error",function(){if(mySeq===joinSeq&&!oppName)joinFailed(code,attempt,fromMatchmaking)});
+    /* échec réseau direct détecté : réessai immédiat, sans attendre le délai max */
+    try{
+      var pc=conn.peerConnection;
+      if(pc)pc.addEventListener("iceconnectionstatechange",function(){
+        if(mySeq===joinSeq&&!oppName&&(pc.iceConnectionState==="failed"))joinFailed(code,attempt,fromMatchmaking);
+      });
+    }catch(e){}
   });
-  peer.on("error",function(err){
-    if(mySeq!==joinSeq)return;
+  p.on("error",function(err){
+    if(mySeq!==joinSeq||oppName)return;
     if(offlineSalonBlocked(fromMatchmaking))return;
-    if(err&&err.type==="peer-unavailable"){joinFailed(code,attempt,fromMatchmaking);return}
-    if(attempt<5){later(function(){joinSalon(code,attempt+1,fromMatchmaking)},800);return}
-    onlineError("salonErr",isOffline()?OFFLINE_ONLINE_MSG:"Connexion impossible pour le moment. Réessaie dans quelques secondes.");
+    /* salon pas (encore) visible sur le serveur : ton pote est peut-être
+       en train de le créer ou de se reconnecter, on réessaie plus longtemps */
+    joinFailed(code,attempt,fromMatchmaking);
   });
 }
 function joinFailed(code,attempt,fromMatchmaking){
   if(offlineSalonBlocked(fromMatchmaking))return;
-  if(attempt<6){later(function(){try{if(peer)peer.destroy()}catch(e){}joinSalon(code,attempt+1,fromMatchmaking)},900);return}
-  onlineError("salonErr","Salon introuvable. Vérifie le code, et que ton pote a bien le salon ouvert.");
-  $("salonStatus").textContent="Salon introuvable.";
+  if(attempt+1<JOIN_MAX_ATTEMPTS){
+    var delay=Math.min(900+attempt*350,2600);
+    later(function(){joinSalon(code,attempt+1,fromMatchmaking)},delay);
+    return;
+  }
+  $("salonStatus").textContent="Connexion au salon "+code+" impossible.";
+  onlineError("salonErr","On n'arrive pas à rejoindre ton pote. Vérifie le code, demande-lui de garder le salon ouvert sur son écran, puis réessaie. Si ça bloque encore, crée un salon et envoie-lui ton code à la place.");
 }
 function setupConn(){
-  conn.on("open",function(){
+  var c=conn;
+  c.on("open",function(){
+    if(conn!==c)return;
     connected=true;
     send({t:"hello",name:getMyName(),best:myBest()});
+    /* si le premier hello se perd, on le renvoie jusqu'à connaître
+       le prénom de l'autre : sinon les deux restent bloqués en attente */
+    var resendHello=function(n){
+      if(conn!==c||!connected||oppName||n>15)return;
+      send({t:"hello",name:getMyName(),best:myBest()});
+      later(function(){resendHello(n+1)},1300);
+    };
+    later(function(){resendHello(1)},1300);
     startClockSync();
     renderSalon();
     SFX.found();vibe([40,60,40]);
   });
-  conn.on("data",onMessage);
-  conn.on("close",onDisconnect);
-  conn.on("error",function(){});
+  c.on("data",onMessage);
+  c.on("close",function(){if(conn===c)onDisconnect()});
+  c.on("error",function(){});
 }
 function onDisconnect(){
   if(!connected&&phase==="idle")return;
@@ -2376,7 +2487,7 @@ function onMessage(m){
   switch(m.t){
     case "hello":
       oppName=escName(m.name,"Adversaire");oppBest=(typeof m.best==="number")?m.best:null;
-      if(isHost)send({t:"hello",name:getMyName(),best:myBest()});
+      if(conn&&!conn._helloReplied){conn._helloReplied=true;send({t:"hello",name:getMyName(),best:myBest()})}
       renderSalon();break;
     case "full":
       onlineError("salonErr","Ce salon est déjà plein (2 joueurs).");break;
@@ -2499,8 +2610,9 @@ function startDuelScreen(){
 
 /* ----- partage du lien du salon ----- */
 function salonLink(){
-  var base=window.location.href.split("?")[0].split("#")[0];
-  return base+"?salon="+encodeURIComponent(salonCode);
+  /* adresse publique du jeu : le lien partagé mène toujours au vrai
+     site, même si le salon a été créé depuis un aperçu */
+  return "https://onome-web.github.io/duel-reflexes/?salon="+encodeURIComponent(salonCode);
 }
 function copyText(txt,okMsg){
   function fallback(){
@@ -3048,12 +3160,18 @@ $("modeMatch").addEventListener("click",function(){
     return;
   }
   $("matchStatus").innerHTML="Recherche d'un vrai joueur<span class='waiting-dots'><i></i><i></i><i></i></span>";
-  if(!peerReady()){
-    /* en ligne impossible à charger : pas d'attente inutile, Bot direct */
-    mmFallbackToBot("Mode en ligne indisponible pour le moment.","On lance un duel contre le Bot.");
+  mmStartCountdown();
+  if(typeof Peer==="undefined"){
+    /* on laisse au deuxième CDN le temps de charger pendant la recherche */
+    var session=mmSession;
+    ensurePeerLib(function(){
+      if(session===mmSession&&!mmCancelled&&!mmFound&&!mmBotStarted)matchmakingStep();
+    },function(){
+      if(session===mmSession&&!mmCancelled&&!mmFound&&!mmBotStarted)
+        mmFallbackToBot("Mode en ligne indisponible pour le moment.","On lance un duel contre le Bot.");
+    });
     return;
   }
-  mmStartCountdown();
   matchmakingStep();
 });
 function mmCleanup(){
@@ -3138,19 +3256,26 @@ function matchmakingStep(){
   if(++mmTries>40){startBotDuel();return}
   mmCleanup();
   /* 1) essayer de prendre la place d'attente (lobby) */
-  var p=new Peer(LOBBY_ID,{debug:0});
+  var p=makePeer(LOBBY_ID);
   mmPeer=p;
-  var settled=false;
+  var settled=false,opened=false;
+  later(function(){
+    if(mmPeer===p&&!opened&&!settled&&!mmCancelled&&!mmFound&&!mmBotStarted)matchmakingStep();
+  },6000);
   p.on("open",function(){
-    if(mmCancelled||mmFound){mmCleanup();return}
+    opened=true;
+    if(mmCancelled||mmFound||mmBotStarted){mmCleanup();return}
     /* je suis le premier en attente : j'attends un adversaire */
     $("matchStatus").innerHTML="En attente d'un vrai joueur<span class='waiting-dots'><i></i><i></i><i></i></span>";
   });
   p.on("connection",function(c){
     if(settled||mmFound){try{c.on("open",function(){c.send({t:"mm-busy"});setTimeout(function(){c.close()},300)})}catch(e){}return}
     settled=true;mmPending=true;mmConn=c;
+    later(function(){
+      if(mmConn===c&&!c.open&&!mmFound){mmPending=false;settled=false;try{c.close()}catch(e){}}
+    },7000);
     c.on("open",function(){
-      if(mmCancelled){mmCleanup();return}
+      if(mmCancelled||mmBotStarted){mmCleanup();return}
       mmMarkFound();
       var code=randomCode();
       c.send({t:"mm-go",code:code});
@@ -3179,17 +3304,24 @@ function matchmakingJoin(){
     return;
   }
   mmCleanup();
-  var p=new Peer({debug:0});
-  mmPeer=p;var got=false;
+  var p=makePeer();
+  mmPeer=p;var got=false,opened=false;
+  later(function(){
+    if(mmPeer===p&&!opened&&!got&&!mmCancelled&&!mmFound&&!mmBotStarted){mmPending=false;matchmakingStep()}
+  },6000);
   p.on("open",function(){
-    if(mmCancelled||mmFound){mmCleanup();return}
+    opened=true;
+    if(mmCancelled||mmFound||mmBotStarted){mmCleanup();return}
     /* un vrai joueur attend dans le lobby : connexion en cours,
        prioritaire sur le Bot tant qu'elle peut aboutir */
     mmPending=true;
     var c=p.connect(LOBBY_ID,{reliable:true});
     mmConn=c;
+    later(function(){
+      if(mmConn===c&&!got&&!mmCancelled&&!mmFound&&!mmBotStarted){mmPending=false;matchmakingStep()}
+    },7000);
     c.on("data",function(m){
-      if(!m)return;
+      if(!m||mmBotStarted)return;
       if(m.t==="mm-go"&&m.code){
         got=true;mmMarkFound();
         SFX.found();vibe([50,60,50]);
@@ -3650,8 +3782,15 @@ window.addEventListener("online",function(){
     })
     .catch(function(){/* sw.js absent (aperçu) : le jeu marche en ligne comme avant */});
   document.addEventListener("visibilitychange",function(){
-    if(document.visibilityState==="visible"&&!isOffline()&&swRegistration){
-      swRegistration.update().catch(function(){});
+    if(document.visibilityState!=="visible"||isOffline())return;
+    if(swRegistration)swRegistration.update().catch(function(){});
+    /* retour dans le jeu : si mon salon a perdu le serveur pendant
+       que le téléphone dormait, je le recrée avec le même code pour
+       que ton pote puisse enfin me rejoindre */
+    if(isHost&&!vsBot&&!oppName&&!connected&&salonCode&&
+       $("scr-salon").classList.contains("on")&&typeof Peer!=="undefined"&&
+       (!peer||peer.destroyed||peer.disconnected)){
+      createSalon(salonCode,false,0);
     }
   });
 })();
