@@ -18,35 +18,48 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet">
 <script>
-/* Mode réduit AUTOMATIQUE, sans aucun bouton :
-   - appareil assez puissant : animations complètes, comme avant ;
+/* Trois niveaux AUTOMATIQUES, sans aucun bouton :
+   - appareil PUISSANT : classe "max", BEAUCOUP plus d'animations
+     partout (fond en couches, particules, titre vivant, entrées en
+     cascade, reflets, victoire renforcée) — sauf pendant l'attente
+     et le signal de réaction, où rien ne doit distraire ni fausser
+     le timing ;
+   - appareil normal : animations complètes, comme avant ;
    - appareil faible détecté : classe "lite" (animations réduites,
      effets coûteux coupés) pour que le jeu reste fluide.
    Détection avant le premier rendu, à partir des signaux que le
    navigateur donne (mémoire, nombre de cœurs, économie de données,
    mouvement réduit). Un signal inconnu (iPhone : pas de
    deviceMemory) ne compte pas contre l'appareil. Un contrôle de
-   fluidité réel suit dans le script principal : si l'écran rame
-   malgré tout, le mode réduit s'active tout seul. */
+   fluidité réel suit dans le script principal : écran vraiment
+   fluide = passage en "max", écran qui rame = retour au normal,
+   écran qui rame fort = mode réduit, le tout sans rien demander. */
 (function(){
-  var score=0;
+  var score=0,mem=null,cores=null,saveData=false,reduced=false;
   try{
-    var mem=navigator.deviceMemory; /* en Go, Chrome/Android surtout */
+    mem=navigator.deviceMemory; /* en Go, Chrome/Android surtout */
     if(typeof mem==="number"){
       if(mem<=1)score+=3;else if(mem<=2)score+=2;else if(mem<=4)score+=1;
-    }
-    var cores=navigator.hardwareConcurrency;
+    }else mem=null;
+    cores=navigator.hardwareConcurrency;
     if(typeof cores==="number"&&cores>0){
       if(cores<=2)score+=3;else if(cores<=4)score+=1;
-    }
+    }else cores=null;
     var conn=navigator.connection;
     if(conn){
-      if(conn.saveData)score+=2;
+      if(conn.saveData){score+=2;saveData=true}
       if(conn.effectiveType==="slow-2g"||conn.effectiveType==="2g")score+=1;
     }
-    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)score+=3;
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){score+=3;reduced=true}
   }catch(e){}
-  if(score>=3)document.documentElement.classList.add("lite");
+  if(score>=3){document.documentElement.classList.add("lite");return}
+  var powerful=!reduced&&!saveData&&(
+    (mem!==null&&mem>=6)||
+    (cores!==null&&cores>=8)||
+    (mem!==null&&mem>=4&&cores!==null&&cores>=6)||
+    (mem===null&&cores!==null&&cores>=6)
+  );
+  if(powerful)document.documentElement.classList.add("max");
 })();
 </script>
 <style>
@@ -1815,6 +1828,277 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--purple);outline
   .half .h-sub{display:none}
   .half .h-msg{font-size:29px}
 }
+
+/* ================================================================
+   APPAREIL PUISSANT (html.max) : BEAUCOUP plus d'animations.
+   Fond en couches qui dérive, particules nombreuses, titre qui
+   danse fort, entrées en cascade, badges/boutons/cases animés,
+   transitions spectaculaires, victoire renforcée.
+   RÈGLE D'OR : rien de plus pendant l'attente ni au signal vert
+   (.tap-zone.wait / .go, .half.wait / .go restent comme avant) :
+   le timing de réaction ne doit jamais être faussé.
+   Les 3 cases de l'accueil restent calmes au repos (règle déjà
+   demandée) : leur mise en valeur, plus forte, reste au survol
+   et à l'appui. Que du transform/opacity pour l'essentiel.
+   ================================================================ */
+html.max:not(.lite) body{
+  background:
+    radial-gradient(560px circle at 12% 8%,rgba(255,143,171,.50),transparent 62%),
+    radial-gradient(640px circle at 88% 14%,rgba(123,223,242,.55),transparent 62%),
+    radial-gradient(700px circle at 82% 88%,rgba(255,209,102,.45),transparent 62%),
+    radial-gradient(620px circle at 8% 92%,rgba(142,240,210,.50),transparent 62%),
+    linear-gradient(160deg,#efe9ff 0%,#e2d7ff 45%,#d8ccff 100%);
+  background-size:170% 170%,170% 170%,170% 170%,170% 170%,220% 220%;
+  animation:maxBg 11s ease-in-out infinite alternate;
+}
+@keyframes maxBg{
+  0%{background-position:0% 0%,100% 0%,100% 100%,0% 100%,0% 0%}
+  50%{background-position:35% 22%,62% 30%,70% 68%,28% 72%,70% 40%}
+  100%{background-position:70% 45%,25% 55%,35% 45%,65% 35%,100% 90%}
+}
+/* couche du fond : grands anneaux colorés qui flottent et tournent */
+html.max:not(.lite) body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;overflow:hidden;clip-path:inset(0);
+  background:
+    radial-gradient(circle at 16% 20%,transparent 88px,rgba(255,143,171,.55) 89px 112px,transparent 113px),
+    radial-gradient(circle at 86% 26%,transparent 64px,rgba(109,40,217,.42) 65px 84px,transparent 85px),
+    radial-gradient(circle at 78% 82%,transparent 104px,rgba(56,189,248,.48) 105px 132px,transparent 133px),
+    radial-gradient(circle at 22% 86%,transparent 52px,rgba(255,178,107,.60) 53px 70px,transparent 71px);
+  animation:maxOrbs 17s ease-in-out infinite alternate;
+}
+@keyframes maxOrbs{
+  0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}
+  50%{transform:translate3d(1.2vmax,-.9vmax,0) rotate(1.4deg) scale(1.04)}
+  100%{transform:translate3d(-1vmax,1.1vmax,0) rotate(-1.5deg) scale(1.07)}
+}
+html.max:not(.lite) body::before{opacity:.6;animation-duration:7s}
+html.max:not(.lite) #shapes .shape{
+  opacity:.95;will-change:transform;
+  animation-duration:calc(var(--dur,7s)*.52);
+  filter:drop-shadow(3px 4px 0 rgba(36,29,58,.18));
+}
+html.max:not(.lite) #shapes .shape:nth-child(3n){animation-name:maxFloaty}
+@keyframes maxFloaty{
+  0%{transform:translateY(0) rotate(0deg) scale(1)}
+  35%{transform:translateY(-52px) translateX(10px) rotate(170deg) scale(1.18)}
+  70%{transform:translateY(14px) translateX(-8px) rotate(300deg) scale(.9)}
+  100%{transform:translateY(-30px) rotate(400deg) scale(1.1)}
+}
+/* pendant un duel, le fond reste calme : réaction d'abord.
+   Fond en couches figé, anneaux et formes masqués, pendant
+   l'attente comme au signal vert : rien ne distrait, rien ne
+   fausse le timing. */
+html.max body.in-game,html.max body:has(#localGame.on){animation:none}
+html.max body.in-game::before,html.max body:has(#localGame.on)::before{animation:none}
+html.max body.in-game::after,html.max body:has(#localGame.on)::after{display:none}
+html.max body.in-game #shapes,html.max body:has(#localGame.on) #shapes{display:none}
+html.max #shapes{overflow:hidden;clip-path:inset(0)}
+
+/* transitions entre écrans : plus amples, avec un léger flou d'entrée */
+html.max:not(.lite) .screen.on{animation:maxScreenIn .68s cubic-bezier(.2,1.45,.4,1) both}
+@keyframes maxScreenIn{
+  0%{opacity:0;transform:translateY(74px) scale(.92) rotate(-2deg);filter:blur(5px)}
+  55%{opacity:1;transform:translateY(-11px) scale(1.02) rotate(.7deg);filter:blur(0)}
+  78%{transform:translateY(4px) scale(.996) rotate(-.25deg)}
+  100%{opacity:1;transform:none;filter:none}
+}
+html.max:not(.lite) #localGame.on{animation:maxLocalIn .62s cubic-bezier(.2,1.45,.4,1) both}
+@keyframes maxLocalIn{
+  0%{opacity:0;transform:scale(1.09) rotate(1deg);filter:blur(5px)}
+  60%{opacity:1;transform:scale(.993) rotate(-.3deg);filter:blur(0)}
+  100%{opacity:1;transform:none;filter:none}
+}
+
+/* entrées en cascade des cartes et des étapes */
+html.max:not(.lite) .screen.on .card{animation-duration:.85s,3.6s}
+html.max:not(.lite) .screen.on .card:nth-of-type(2){animation-delay:.09s}
+html.max:not(.lite) .screen.on .card:nth-of-type(3){animation-delay:.18s}
+html.max:not(.lite) .screen.on .card:nth-of-type(4){animation-delay:.27s}
+html.max:not(.lite) .how .step{animation-duration:.85s,3.4s}
+html.max:not(.lite) .lb-row{animation:maxRowIn .65s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--i)*.07s)}
+@keyframes maxRowIn{
+  0%{opacity:0;transform:translateX(-46px) rotate(-2.2deg) scale(.94)}
+  60%{opacity:1;transform:translateX(7px) rotate(.8deg) scale(1.015)}
+  100%{opacity:1;transform:none}
+}
+html.max:not(.lite) .lb-row:first-child{animation:maxRowIn .65s cubic-bezier(.2,1.5,.4,1) backwards,maxFirstGlow 1.5s ease-in-out .7s infinite alternate}
+@keyframes maxFirstGlow{
+  from{transform:rotate(-.5deg) scale(1);box-shadow:3px 3px 0 var(--ink),0 0 0 0 rgba(255,209,102,.0)}
+  to{transform:rotate(.4deg) scale(1.025) translateY(-3px);box-shadow:5px 6px 0 var(--ink),0 0 26px 4px rgba(255,209,102,.85)}
+}
+html.max:not(.lite) .lb-rank{animation:maxRankBob 2.2s ease-in-out infinite alternate}
+html.max:not(.lite) .lb-row:nth-child(even) .lb-rank{animation-delay:-1.1s}
+@keyframes maxRankBob{from{transform:rotate(-7deg) scale(1)}to{transform:rotate(8deg) scale(1.14) translateY(-2px)}}
+
+/* titre vivant : lettres qui dansent fort, badge qui rayonne */
+html.max{overflow-x:clip}
+html.max:not(.lite) .hero{overflow-x:clip}
+html.max:not(.lite) .hero h1 .ltr{
+  animation:maxDance 1.15s ease-in-out infinite;
+  animation-delay:calc(var(--i)*.07s);
+  text-shadow:3px 3px 0 rgba(255,255,255,.85),6px 7px 0 rgba(109,40,217,.28);
+}
+@keyframes maxDance{
+  0%,100%{transform:translateY(0) rotate(-6deg) scale(1)}
+  28%{transform:translateY(-19px) rotate(6deg) scale(1.09)}
+  52%{transform:translateY(3px) rotate(-3deg) scale(.95)}
+  74%{transform:translateY(-11px) rotate(5deg) scale(1.06)}
+}
+html.max:not(.lite) .bolt-badge{position:relative;animation:maxBadge 1.35s ease-in-out infinite}
+@keyframes maxBadge{
+  0%,100%{transform:translateY(0) rotate(-8deg) scale(1);box-shadow:5px 5px 0 var(--ink),0 0 0 0 rgba(255,209,102,.75)}
+  50%{transform:translateY(-14px) rotate(9deg) scale(1.1);box-shadow:7px 9px 0 var(--ink),0 0 0 17px rgba(255,209,102,0)}
+}
+html.max:not(.lite) .bolt-badge::before,
+html.max:not(.lite) .bolt-badge::after{
+  content:"";position:absolute;inset:-13px;border-radius:50%;pointer-events:none;
+  border:4px dashed rgba(109,40,217,.55);animation:maxSpin 9s linear infinite;
+}
+html.max:not(.lite) .bolt-badge::after{inset:-24px;border-color:rgba(255,93,143,.5);animation-direction:reverse;animation-duration:13s}
+@keyframes maxSpin{to{transform:rotate(360deg)}}
+html.max:not(.lite) .hero p{animation:fadeup .7s .25s both,cardSway 4.2s ease-in-out 1s infinite}
+html.max:not(.lite) .chip{animation-duration:2.5s}
+html.max:not(.lite) .chip .dot{animation-duration:.55s}
+
+/* cases de l'accueil : calmes au repos, spectaculaires au survol/appui */
+html.max:not(.lite) .modes .tile{animation-duration:.85s;transition:transform .16s ease-out,box-shadow .18s ease,filter .18s ease}
+@media(hover:hover) and (pointer:fine){
+  html.max:not(.lite) .modes .tile:hover,html.max:not(.lite) .modes .tile:focus-visible{
+    transform:perspective(700px) translateY(-16px) scale(1.06) rotateX(var(--rx)) rotateY(var(--ry));
+    box-shadow:0 0 0 4px #fff,0 0 0 9px var(--glow),0 0 52px 10px var(--glow),16px 20px 0 var(--ink);
+    filter:brightness(1.1) saturate(1.22);
+  }
+  html.max:not(.lite) .modes .tile:hover .ico{animation-duration:.38s}
+  html.max:not(.lite) .modes .tile:hover .arrow{animation-duration:.3s}
+}
+html.max:not(.lite) .modes .tile:active{
+  transform:perspective(700px) translateY(-10px) scale(1.045) rotateX(var(--rx)) rotateY(var(--ry));
+  box-shadow:0 0 0 4px #fff,0 0 0 9px var(--glow),0 0 44px 8px var(--glow),12px 15px 0 var(--ink);
+  filter:brightness(1.1) saturate(1.22);
+}
+html.max:not(.lite) .tile .ico{animation-duration:1.35s}
+html.max:not(.lite) .tile::before{animation-duration:4s}
+html.max:not(.lite) .card::before{animation-duration:4.2s}
+
+/* boutons et badges : pop, reflet rapide, icônes qui gigotent */
+html.max:not(.lite) .big-btn::after{animation-duration:2.1s}
+html.max:not(.lite) .big-btn.pulse{animation-duration:1.45s}
+html.max:not(.lite) .big-btn svg,html.max:not(.lite) .quit-btn svg,
+html.max:not(.lite) .toggle svg{animation-duration:1.05s}
+html.max:not(.lite) .toggle{animation:maxToggleBob 3s ease-in-out infinite}
+html.max:not(.lite) .toggle:nth-child(2){animation-delay:-1s}
+html.max:not(.lite) .toggle:nth-child(3){animation-delay:-2s}
+@keyframes maxToggleBob{
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  12%{transform:translateY(-7px) rotate(1.6deg) scale(1.05)}
+  24%{transform:translateY(0) rotate(-1deg)}
+  36%{transform:translateY(-4px) rotate(.8deg)}
+  48%,92%{transform:translateY(0) rotate(0deg)}
+}
+html.max:not(.lite) .toggle:active{animation:none}
+html.max:not(.lite) .topbar h2{animation-duration:1.7s}
+html.max:not(.lite) .back-btn svg{animation-duration:.65s}
+html.max:not(.lite) input.txt:focus{animation:inputPop .35s cubic-bezier(.2,1.8,.4,1) both,maxInputGlow 1s ease-in-out .35s infinite alternate}
+@keyframes maxInputGlow{
+  from{box-shadow:0 0 0 4px var(--violet),0 0 0 0 rgba(109,40,217,.45)}
+  to{box-shadow:0 0 0 5px var(--violet),0 0 24px 5px rgba(109,40,217,.45)}
+}
+@media(hover:hover) and (pointer:fine){
+  html.max:not(.lite) .big-btn:hover,html.max:not(.lite) .back-btn:hover{
+    transform:translate(-3px,-4px) rotate(-.7deg) scale(1.02);
+    box-shadow:11px 12px 0 var(--ink);
+    filter:brightness(1.06) saturate(1.14);
+  }
+  html.max:not(.lite) .lb-row:hover{transform:translateX(8px) rotate(-.7deg) scale(1.025)}
+}
+
+/* salon : code qui brille, joueurs qui rebondissent */
+html.max:not(.lite) .code-big{
+  animation:maxCode 1.25s ease-in-out infinite;
+  background:linear-gradient(105deg,#fffdf7 35%,#ffe29a 50%,#fffdf7 65%);
+  background-size:240% 100%;
+}
+@keyframes maxCode{
+  0%,100%{transform:scale(1) rotate(-1.6deg);background-position:115% 0}
+  50%{transform:scale(1.07) rotate(1.4deg) translateY(-4px);background-position:-15% 0}
+}
+html.max:not(.lite) .player-row{animation-duration:.6s,3.4s}
+html.max:not(.lite) .player-row .avatar{animation-duration:1.05s}
+html.max:not(.lite) .ready-tag.yes{animation-duration:.45s,.7s}
+html.max:not(.lite) .waiting-dots i{animation-duration:.62s}
+html.max:not(.lite) .invite-banner{animation-duration:.6s,2.8s}
+html.max:not(.lite) .offline-banner .ob-ico{animation:icondance 1.1s ease-in-out infinite alternate}
+html.max:not(.lite) .offline-banner.on{animation:maxScreenIn .6s cubic-bezier(.2,1.45,.4,1) both,cardSway 3.8s ease-in-out .65s infinite}
+
+/* matchmaking : radar double balayage, compte qui pop */
+html.max:not(.lite) .radar .ring{animation-duration:1.25s}
+html.max:not(.lite) .radar::before{animation-duration:1.35s}
+html.max:not(.lite) .radar::after{
+  content:"";position:absolute;inset:9%;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 180deg,rgba(56,189,248,.42),rgba(142,240,210,.16) 70deg,transparent 130deg);
+  animation:maxRadarBack 2s linear infinite;
+}
+@keyframes maxRadarBack{to{transform:rotate(-360deg)}}
+html.max:not(.lite) .radar .core{animation-duration:.95s}
+html.max:not(.lite) .radar .core svg{animation-duration:.7s}
+html.max:not(.lite) #matchStatus{animation-duration:1.15s}
+html.max:not(.lite) .mm-count{animation-duration:3.2s}
+html.max:not(.lite) .mm-count .mm-num{animation-duration:1s,.42s}
+html.max:not(.lite) .mm-bar i{animation-duration:.38s}
+
+/* manche décisive : mains et choix très vivants (pas de timing à fausser) */
+html.max:not(.lite) .rps-zone{animation-duration:3.4s}
+html.max:not(.lite) .rps-hand{animation-duration:1s}
+html.max:not(.lite) .rps-hand.shaking{animation-duration:.24s}
+html.max:not(.lite) .rps-choice{animation-duration:2.5s}
+html.max:not(.lite) .rps-choice svg{animation-duration:.95s}
+html.max:not(.lite) .rps-choice.selected{transform:scale(1.14) rotate(-3deg)}
+html.max:not(.lite) .rps-masked{animation-duration:.5s,.8s}
+html.max:not(.lite) .lrps-title{animation-duration:.7s}
+html.max:not(.lite) .lrps-status{animation-duration:1.3s}
+
+/* APRÈS la réaction seulement : victoire/défaite/faux départ renforcés.
+   (wait et go ne sont volontairement pas touchés ci-dessus ni ici.) */
+html.max:not(.lite) .tap-zone.win{
+  animation:maxWinZone .9s cubic-bezier(.2,1.7,.4,1) both,maxWinShift 2.4s ease-in-out .9s infinite alternate;
+  background-size:220% 220%;
+}
+@keyframes maxWinZone{
+  0%{transform:scale(.93) rotate(-1.6deg);filter:brightness(1.45) saturate(1.6)}
+  42%{transform:scale(1.03) rotate(.9deg) translateY(-9px);filter:brightness(1.2) saturate(1.35)}
+  70%{transform:scale(.993) rotate(-.4deg) translateY(3px)}
+  100%{transform:scale(1) rotate(0deg);filter:brightness(1.06) saturate(1.15)}
+}
+@keyframes maxWinShift{from{background-position:0% 0%}to{background-position:100% 90%}}
+html.max:not(.lite) .tap-zone.win::before{animation:goRing .9s ease-out infinite}
+html.max:not(.lite) .tap-zone.win .tz-ico{animation-duration:.55s}
+html.max:not(.lite) .tap-zone.win .tz-big{animation-duration:.65s}
+html.max:not(.lite) .tap-zone.lose{animation-duration:.9s}
+html.max:not(.lite) .tap-zone.false{animation-duration:.62s}
+html.max:not(.lite) .tap-zone.tapped{animation-duration:.55s}
+html.max:not(.lite) .half.win .h-msg{animation-duration:.6s}
+html.max:not(.lite) .half.win .h-score:not(.pop){animation-duration:.5s}
+@media(min-width:760px) and (hover:hover) and (pointer:fine){
+  html.max:not(.lite) .half.win{animation:maxWinZone .9s cubic-bezier(.2,1.7,.4,1) both}
+  html.max:not(.lite) .half.false{animation-duration:.62s}
+}
+/* scores/VS : plus fort uniquement quand le point est déjà marqué */
+html.max:not(.lite) #scr-duel:has(.tap-zone.win) .scoreboard .vs,
+html.max:not(.lite) #scr-duel:has(.tap-zone.lose) .scoreboard .vs{animation-duration:.7s}
+html.max:not(.lite) .score-card.scored{animation-duration:.8s}
+html.max:not(.lite) .score-card .sc.pop,html.max:not(.lite) .half .h-score.pop{animation-duration:.72s}
+html.max:not(.lite) #toast.on{animation-duration:.62s}
+html.max:not(.lite) footer{animation:cardSway 4.6s ease-in-out infinite}
+html.max:not(.lite) .spark{animation-duration:.78s}
+
+/* mouvement réduit : le niveau puissant ne force jamais rien */
+@media(prefers-reduced-motion:reduce){
+  html.max body,html.max body::before,html.max body::after,
+  html.max .hero h1 .ltr,html.max .bolt-badge,
+  html.max .bolt-badge::before,html.max .bolt-badge::after,
+  html.max .radar::after,html.max footer{animation:none!important}
+  html.max body::after{display:none}
+}
 </style>
 </head>
 <body>
@@ -2139,19 +2423,25 @@ $("boltBadge").innerHTML=IC.bolt;
   $("mainTitle").innerHTML=html;
 })();
 
-/* formes flottantes : 14 seulement (avant 30, chacune animée en
-   continu), et aucune en mode léger */
+/* formes flottantes : 14 en normal, 34 en appareil puissant
+   (particules partout), aucune en mode léger. Peut être rappelée
+   quand le contrôle de fluidité promeut l'appareil en "max" :
+   elle complète alors jusqu'au bon nombre, sans tout refaire. */
+function isMax(){return document.documentElement.classList.contains("max")&&!isLite()}
 function makeShapes(){
   var box=$("shapes");
-  if(!box||box.children.length||document.documentElement.classList.contains("lite"))return;
+  if(!box||document.documentElement.classList.contains("lite"))return;
+  var target=isMax()?34:14;
+  if(box.children.length>=target)return;
   var cols=["#ff8fab","#ffd166","#7bdff2","#95e6a3","#cdb4ff","#ffb26b","#8ef0d2"];
   var kinds=["circle","ring","square","triangle","star","plus"];
   var html="";
-  for(var i=0;i<14;i++){
-    var sz=14+Math.random()*34;
-    html+='<div class="shape '+kinds[i%kinds.length]+'" style="left:'+(Math.random()*96)+'%;top:'+(Math.random()*96)+'%;width:'+sz+'px;height:'+sz+'px;background:'+cols[i%cols.length]+';border-color:'+cols[i%cols.length]+';--dur:'+(6+Math.random()*6)+'s;--del:'+(-Math.random()*6)+'s"></div>';
+  for(var i=box.children.length;i<target;i++){
+    var sz=14+Math.random()*(isMax()?46:34);
+    var lx=6+Math.random()*86,ty=4+Math.random()*92;
+    html+='<div class="shape '+kinds[i%kinds.length]+'" style="left:calc('+lx+'% - '+(sz*lx/100)+'px);top:calc('+ty+'% - '+(sz*ty/100)+'px);width:'+sz+'px;height:'+sz+'px;background:'+cols[i%cols.length]+';border-color:'+cols[i%cols.length]+';--dur:'+(6+Math.random()*6)+'s;--del:'+(-Math.random()*6)+'s"></div>';
   }
-  box.innerHTML=html;
+  box.insertAdjacentHTML("beforeend",html);
 }
 makeShapes();
 
@@ -2162,19 +2452,20 @@ var store={
 };
 var settings=store.get("settings",{sound:true,vibe:true});
 delete settings.lite; /* ancien réglage du bouton supprimé : ignoré */
-/* ---------- mode réduit automatique (aucun bouton) ----------
-   La classe "lite" n'est posée (dans le head, avant le premier
-   rendu) que si l'appareil semble faible. Sinon, animations
-   complètes comme avant. isLite() sert aux effets coûteux
-   (formes, étincelles, confettis) pour les couper ou les réduire
-   uniquement sur les appareils faibles. */
+/* ---------- niveaux automatiques (aucun bouton) ----------
+   "lite" seulement si l'appareil semble faible, "max" s'il semble
+   puissant, sinon animations complètes comme avant. isLite() et
+   isMax() servent aux effets coûteux (formes, étincelles,
+   confettis) pour les réduire ou les renforcer selon l'appareil. */
 function isLite(){return document.documentElement.classList.contains("lite")}
-/* Contrôle de fluidité réel : certains appareils faibles ne donnent
-   aucun signal (vieux iPhone...). On mesure donc les images par
-   seconde une fois la page posée, hors duel : si ça rame vraiment
-   (moins d'environ 29 images/s ou beaucoup d'images très lentes),
-   le mode réduit s'active tout seul. Un écran 30 Hz en économie
-   d'énergie ne déclenche pas : il faut ramer pour de vrai. */
+/* Contrôle de fluidité réel : certains appareils ne donnent aucun
+   signal (vieux iPhone faible, ou iPhone puissant sans
+   deviceMemory). On mesure donc les images par seconde une fois
+   la page posée, hors duel : écran vraiment fluide = niveau
+   puissant "max" (beaucoup plus d'animations), écran qui rame
+   vraiment (moins d'environ 29 images/s ou beaucoup d'images très
+   lentes) = mode réduit. Un écran 30 Hz en économie d'énergie ne
+   déclenche pas le réduit : il quitte seulement le niveau puissant. */
 (function(){
   if(isLite()||!window.requestAnimationFrame)return;
   var tries=0;
@@ -2194,8 +2485,26 @@ function isLite(){return document.documentElement.classList.contains("lite")}
       last=t;
       if(frames<75){requestAnimationFrame(step);return}
       var avg=frames?total/frames:0;
-      if(avg>34||(frames&&slow/frames>.25)){
+      var slowRatio=frames?slow/frames:0;
+      if(avg>34||slowRatio>.25){
+        /* ça rame pour de vrai : mode réduit, et on quitte "max" */
+        document.documentElement.classList.remove("max");
         document.documentElement.classList.add("lite");
+      }else if(avg>0&&avg<=19&&slowRatio<=.04){
+        /* écran vraiment fluide (60 images/s et plus, presque aucune
+           image lente) : appareil puissant, on met BEAUCOUP plus
+           d'animations, particules comprises */
+        if(!document.documentElement.classList.contains("max")){
+          document.documentElement.classList.add("max");
+          makeShapes();
+        }
+      }else if(avg>23&&document.documentElement.classList.contains("max")){
+        /* pas assez fluide pour le niveau puissant (ex. écran 30 Hz
+           en économie d'énergie) : retour aux animations normales,
+           sans passer en mode réduit */
+        document.documentElement.classList.remove("max");
+        var box=$("shapes");
+        if(box)while(box.children.length>14)box.removeChild(box.lastChild);
       }
     }
     requestAnimationFrame(step);
@@ -2476,38 +2785,46 @@ function reducedMotion(){
 function confetti(count){
   if(reducedMotion())return;
   var box=$("confetti"),cols=["#ff8fab","#ffd166","#7bdff2","#95e6a3","#cdb4ff","#ffb26b","#8ef0d2"];
-  var total=Math.min(count||90,isLite()?24:70);
+  /* appareil puissant : pluie beaucoup plus dense, pièces plus
+     grandes, balancement et rotations plus amples */
+  var max=isMax();
+  var total=Math.min(Math.round((count||90)*(max?1.7:1)),isLite()?24:max?175:70);
   for(var i=0;i<total;i++){
     var p=document.createElement("div");p.className="confetti-piece";
-    var sz=7+Math.random()*10,kind=Math.random();
+    var sz=(max?9:7)+Math.random()*(max?15:10),kind=Math.random();
     p.style.left=(Math.random()*100)+"vw";p.style.width=sz+"px";p.style.height=(sz*0.62)+"px";
     p.style.background=cols[i%cols.length];
-    if(kind<.3){p.style.borderRadius="50%";p.style.height=sz+"px"}
-    else if(kind<.5){p.style.clipPath="polygon(50% 0,62% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,38% 35%)";p.style.height=sz+"px";p.style.border="none"}
+    if(kind<.28){p.style.borderRadius="50%";p.style.height=sz+"px"}
+    else if(kind<.48){p.style.clipPath="polygon(50% 0,62% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,38% 35%)";p.style.height=sz+"px";p.style.border="none"}
+    else if(max&&kind<.62){p.style.clipPath="polygon(38% 0,62% 0,62% 38%,100% 38%,100% 62%,62% 62%,62% 100%,38% 100%,38% 62%,0 62%,0 38%,38% 38%)";p.style.height=sz+"px";p.style.border="none"}
+    else if(max&&kind<.74){p.style.clipPath="polygon(50% 0,100% 100%,0 100%)";p.style.height=sz+"px";p.style.border="none"}
     else p.style.borderRadius="3px";
-    p.style.setProperty("--sway",Math.round((Math.random()*2-1)*90)+"px");
-    p.style.setProperty("--spin",Math.round(420+Math.random()*620)+"deg");
-    p.style.animationDuration=(1.5+Math.random()*1.7)+"s";
-    p.style.animationDelay=(Math.random()*.55)+"s";
+    p.style.setProperty("--sway",Math.round((Math.random()*2-1)*(max?150:90))+"px");
+    p.style.setProperty("--spin",Math.round((max?620:420)+Math.random()*(max?900:620))+"deg");
+    p.style.animationDuration=((max?1.7:1.5)+Math.random()*(max?2.1:1.7))+"s";
+    p.style.animationDelay=(Math.random()*(max?.8:.55))+"s";
     box.appendChild(p);
-    (function(el){setTimeout(function(){el.remove()},4000)})(p);
+    (function(el){setTimeout(function(){el.remove()},5200)})(p);
   }
 }
-function burst(){confetti(isLite()?10:20)} /* petite pluie quand un point est marqué */
+function burst(){confetti(isLite()?10:isMax()?38:20)} /* pluie quand un point est marqué : grosse en appareil puissant */
 /* étincelles colorées là où on touche un bouton */
 function sparkle(x,y){
   if(isLite()||reducedMotion()||typeof x!=="number"||typeof y!=="number")return;
   var cols=["#ff8fab","#ffd166","#7bdff2","#95e6a3","#cdb4ff","#ffb26b"];
-  for(var i=0;i<6;i++){
+  /* appareil puissant : explosion d'étincelles bien plus grosse */
+  var max=isMax(),n=max?16:6;
+  for(var i=0;i<n;i++){
     var el=document.createElement("div");el.className="spark";
-    var sz=7+Math.random()*8,ang=(Math.PI*2*i)/6+Math.random()*.6,dist=42+Math.random()*58;
+    var sz=(max?8:7)+Math.random()*(max?12:8),ang=(Math.PI*2*i)/n+Math.random()*.6,dist=(max?58:42)+Math.random()*(max?96:58);
     el.style.left=x+"px";el.style.top=y+"px";el.style.width=sz+"px";el.style.height=sz+"px";
     el.style.background=cols[i%cols.length];
-    el.style.borderRadius=Math.random()>.45?"50%":"3px";
+    if(max&&i%3===0){el.style.clipPath="polygon(50% 0,62% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,38% 35%)";el.style.border="none"}
+    else el.style.borderRadius=Math.random()>.45?"50%":"3px";
     el.style.setProperty("--dx",Math.round(Math.cos(ang)*dist)+"px");
-    el.style.setProperty("--dy",Math.round(Math.sin(ang)*dist-26)+"px");
+    el.style.setProperty("--dy",Math.round(Math.sin(ang)*dist-(max?40:26))+"px");
     document.body.appendChild(el);
-    (function(e){setTimeout(function(){e.remove()},700)})(el);
+    (function(e){setTimeout(function(){e.remove()},900)})(el);
   }
 }
 /* anneau d'onde spectaculaire au moment du vert */
