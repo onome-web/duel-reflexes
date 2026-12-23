@@ -5,7 +5,7 @@
    Le classement et les salons en ligne restent en réseau uniquement. */
 "use strict";
 
-var VERSION = "2026-12-23-max-anim-1";
+var VERSION = "2026-12-23-pc-anim-1";
 var CACHE_PREFIX = "duel-reflexes-";
 var STATIC_CACHE = CACHE_PREFIX + "static-" + VERSION;
 var RUNTIME_CACHE = CACHE_PREFIX + "runtime-" + VERSION;
